@@ -65,7 +65,7 @@
   height: 100%;
   background: transparent;
   transition: background-color 0.25s ease;
-  pointer-events: none;
+  cursor: pointer;
 }
 .ct-card__tabs-half--india {
   left: 0;
@@ -312,7 +312,9 @@
     font-weight: 400;
   }
   .ct-card {
-    width: min(calc(100% - 64px), 780px);
+    /* was capped at 780px, leaving big side gutters on tablet — trim to a 24px
+       gutter each side so the card uses the available width */
+    width: calc(100% - 48px);
   }
   .ct-info__block {
     padding-left: 84px;
@@ -359,4 +361,11 @@
   .ct-map-link {
     height: 180px;
   }
+  /* the card was capped at max-width:326px, leaving ~50px of white space each
+     side — widen it to a 16px gutter so it fills the phone width */
+  .ct-card { width: calc(100% - 32px); max-width: none; }
+  /* zoom the static map in on phones (the pin sits dead-centre, so scale from
+     the centre); also keep the zoom on tap so :hover doesn't briefly zoom out */
+  .ct-map,
+  .ct-map-link:hover .ct-map { transform: scale(1.7); }
 }

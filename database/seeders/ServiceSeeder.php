@@ -49,22 +49,12 @@ class ServiceSeeder extends Seeder
                 'short_desc' => 'QuickBooks Cloud Hosting services let you install your QuickBooks application on a third-party server',
                 'icon_path' => null,
                 'photo_path' => 'assets/images/svc-photo-corporate.png',
-                'detail_heading' => 'QUICKBOOKS CLOUD HOSTING',
+                // Two-line banner heading, first line uppercase, second title case — per Figma.
+                // The considerations + features content lives in the designed page sections
+                // (see services/show.blade.php), not in this rich-text body.
+                'detail_heading' => "QUICKBOOKS\nCloud Hosting",
                 'detail_body' => "<p>QuickBooks Cloud Hosting services let you install your QuickBooks application on a third-party server that is effortlessly accessible from anywhere and at any time. All you require is a strong internet connection. Who doesn't like to work in a hassle-free environment? Everyone does. As a QuickBooks Cloud Hosting services provider helps you work in that hassle-free environment if you are a QuickBooks software user.</p>"
-                    ."<p>With the third-party servers, you can have access to any Quickbooks version of your choice, be it QuickBooks Premier, QuickBooks Pro, QuickBooks POS, QuickBooks Accountant, or whatnot. You just have to pay a fee to the service provider depending on your user bandwidth and other required resources.</p>"
-                    .'<h3>What Are Some Considerations For Cloud Hosting Providers?</h3>'
-                    .'<p>You can independently switch between the services providers while choosing the Cloud Hosting packages. However, it is always advisable to go for an Intuit Authorized cloud hosting service provider. Here are some considerations for cloud hosting providers:</p>'
-                    .'<ul><li>Well-equipped IT infrastructure and data center practices</li><li>Round-the-cloud customer assistance</li><li>Supports all the QuickBooks versions</li><li>99.99% Uptime guarantee</li></ul>'
-                    .'<h3>Features of QuickBooks Hosting</h3>'
-                    .'<ul>'
-                    .'<li><strong>Save Time</strong> — access and update your accounting data anytime, anywhere, without visiting the office.</li>'
-                    .'<li><strong>Security</strong> — a dedicated virtual environment protected against malware, hackers, and viruses.</li>'
-                    .'<li><strong>Multiple User Access</strong> — securely access your data and collaborate with colleagues from anywhere.</li>'
-                    .'<li><strong>Reduction In IT Cost</strong> — a budget-friendly alternative to expensive in-house servers.</li>'
-                    .'<li><strong>24x7 Expert Assistance</strong> — our experts are available round the clock to assist you.</li>'
-                    .'<li><strong>Multiple Device Access</strong> — access QuickBooks anytime, on any device.</li>'
-                    .'<li><strong>Backup</strong> — daily data backups to keep your data safe and secure.</li>'
-                    .'</ul>',
+                    ."<p>With the third-party servers, you can have access to any Quickbooks version of your choice, be it QuickBooks Premier, QuickBooks Pro, QuickBooks POS, QuickBooks Accountant, or whatnot. You just have to pay a fee to the service provider depending on your user bandwidth and other required resources.</p>",
                 'sort_order' => 4,
                 'is_featured_on_home' => true,
             ],

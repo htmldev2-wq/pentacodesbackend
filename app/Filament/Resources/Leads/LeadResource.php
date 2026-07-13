@@ -21,9 +21,11 @@ class LeadResource extends Resource
 {
     protected static ?string $model = Lead::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
 
     protected static ?string $navigationLabel = 'Leads';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Leads';
 
     public static function infolist(Schema $schema): Schema
     {

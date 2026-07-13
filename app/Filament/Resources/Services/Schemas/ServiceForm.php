@@ -2,7 +2,8 @@
 
 namespace App\Filament\Resources\Services\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Schemas\SeoFields;
+use App\Filament\Support\ImageUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -25,20 +26,19 @@ class ServiceForm
                     ->unique(ignoreRecord: true),
                 TextInput::make('short_desc')
                     ->label('Short description (teaser card text)')
+                    ->required()
                     ->columnSpanFull(),
-                FileUpload::make('icon_path')
-                    ->label('Icon')
-                    ->image()
-                    ->directory('services'),
-                FileUpload::make('photo_path')
-                    ->label('Photo')
-                    ->image()
-                    ->directory('services'),
+                ImageUpload::make('icon_path', 'Icon', 120, 120, 'services')
+                    ->helperText('Recommended size: 120 × 120px (square). Click the × to remove the icon.'),
+                ImageUpload::make('photo_path', 'Photo', 800, 600, 'services')
+                    ->helperText('Recommended size: 800 × 600px. Click the × to remove the photo.'),
                 TextInput::make('detail_heading')
                     ->label('Detail page heading')
+                    ->required()
                     ->columnSpanFull(),
                 RichEditor::make('detail_body')
                     ->label('Detail page body')
+                    ->required()
                     ->columnSpanFull(),
                 TextInput::make('sort_order')
                     ->required()
@@ -47,6 +47,7 @@ class ServiceForm
                 Toggle::make('is_featured_on_home')
                     ->label('Show in home page teaser strip')
                     ->default(true),
+                SeoFields::make(),
             ]);
     }
 }

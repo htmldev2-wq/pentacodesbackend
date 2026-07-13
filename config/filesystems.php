@@ -41,7 +41,11 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Host-relative so uploaded-image URLs (admin previews + frontend)
+            // resolve against whatever host/port is actually serving the app,
+            // rather than a hard-coded APP_URL that breaks when the dev port
+            // differs (artisan serve rotates 8000/8001/8002).
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

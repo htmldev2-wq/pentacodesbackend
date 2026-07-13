@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-  <link rel="stylesheet" href="{{ asset('css/service-details.css') }}?v=1">
+  <link rel="stylesheet" href="{{ asset('css/service-details.css') }}?v=20">
 @endpush
 
 @php
@@ -12,7 +12,7 @@
 @section('content')
 @php
     $allServices = \App\Models\Service::orderBy('sort_order')->get();
-    $stats = \App\Models\TeamStat::orderBy('sort_order')->get();
+    $stats = \App\Models\TeamStat::where('is_active', true)->orderBy('sort_order')->get();
     $serviceIcons = [
         'web-designing-development' => ['icon' => 'service-web.png', 'class' => 'web'],
         'graphic-designing' => ['icon' => 'service-graphic.png', 'class' => 'graphic'],
@@ -24,30 +24,15 @@
   <!-- ================= BANNER ================= -->
   <section class="inner-banner sd-banner">
     <div class="inner-banner__band sd-banner__band">
-      @if ($service->photo_path)
-        <img src="{{ asset($service->photo_path) }}" alt="">
-      @endif
-      <h1 class="sd-banner__title">{!! nl2br(e(strtoupper($service->detail_heading ?? $service->name))) !!}</h1>
+      <img src="{{ asset('assets/images/services-banner.jpg') }}" alt="">
+      <h1 class="sd-banner__title">{!! nl2br(e($service->detail_heading ?? $service->name)) !!}</h1>
       <div class="sd-enquiry">
         <p class="sd-enquiry__label">Toll Free:</p>
         <p class="sd-enquiry__number">1 (844) 871 1393</p>
         <form class="sd-enquiry__form" data-lead-form data-form-id="sd-banner-enquiry" novalidate>
           <input class="f-name" type="text" name="name" placeholder="Your Name">
           <div class="f-phone">
-            <div class="f-phone__select">
-              <button type="button" class="f-phone__code" aria-haspopup="listbox" aria-expanded="false">
-                <span class="f-phone__code-value">+971</span>
-                <img src="{{ asset('assets/icons/arrow-up-line.svg') }}" alt="" class="f-phone__arrow">
-              </button>
-              <ul class="f-phone__list" role="listbox" hidden>
-                <li role="option" data-code="+971" data-country="UAE" aria-selected="true">UAE +971</li>
-                <li role="option" data-code="+91" data-country="India">India +91</li>
-                <li role="option" data-code="+1" data-country="USA">USA +1</li>
-                <li role="option" data-code="+1" data-country="Canada">Canada +1</li>
-                <li role="option" data-code="+48" data-country="Poland">Poland +48</li>
-              </ul>
-            </div>
-            <input type="tel" name="phone" placeholder="Phone / WhatsApp">
+            <input class="f-phone__input" type="tel" name="phone" placeholder="Phone / WhatsApp">
           </div>
           <input class="f-email" type="email" name="email" placeholder="Email">
           <input class="f-website" type="text" name="website" placeholder="Website">
@@ -64,11 +49,23 @@
   </section>
 
   <!-- ================= SERVICE INTRO ================= -->
+  @php
+    // Figma's details page shows a service-specific intro illustration, distinct
+    // from the photo used on the services-index card (photo_path).
+    $introPhotos = ['quickbooks' => 'assets/images/sd-photo-quickbooks.png'];
+    $introPhoto = $introPhotos[$service->slug] ?? $service->photo_path;
+  @endphp
   <section class="sd-intro">
     <img class="sd-intro__deco" src="{{ asset('assets/images/sd-intro-deco.svg') }}" alt="">
     <div class="sd-intro__photo">
-      @if ($service->photo_path)
-        <img src="{{ asset($service->photo_path) }}" alt="{{ $service->name }}">
+      @if ($introPhoto)
+        <img src="{{ \App\Support\Media::url($introPhoto) }}" alt="{{ $service->name }}">
+      @endif
+      @if ($service->slug === 'quickbooks')
+        <span class="sd-intro__badge">
+          <img class="sd-intro__badge-circle" src="{{ asset('assets/icons/sd-qb-circle.svg') }}" alt="">
+          <img class="sd-intro__badge-icon" src="{{ asset('assets/icons/sd-qb-icon.svg') }}" alt="">
+        </span>
       @endif
     </div>
     <div class="sd-intro__content">
@@ -82,7 +79,92 @@
     </div>
   </section>
 
+  @if ($service->slug === 'quickbooks')
+  <!-- ================= CONSIDERATIONS BAND ================= -->
+  <section class="sd-band">
+    <h2 class="sd-band__title">What Are Some Considerations For<br>Cloud Hosting Providers?</h2>
+    <p class="sd-band__body">You can independently switch between the services providers while choosing the&nbsp; Cloud Hosting packages. However, it is always advisable to go for an Intuit Authorized&nbsp; cloud hosting service provider.&nbsp; Here are some considerations for&nbsp; cloud hosting providers.&nbsp;</p>
+    <span class="sd-pill sd-pill--1">Well-equipped IT infrastructure and data center practices&nbsp;</span>
+    <span class="sd-pill sd-pill--2">Round-the-cloud customer assistance&nbsp;</span>
+    <span class="sd-pill sd-pill--3">Supports all the QuickBooks versions&nbsp;</span>
+    <span class="sd-pill sd-pill--4">99.99% Uptime guarantee</span>
+    <div class="sd-band__panel">
+      <img src="{{ asset('assets/images/sd-screenshot.png') }}" alt="QuickBooks dashboard">
+    </div>
+  </section>
+
+  <div class="sd-callrow">
+    <a href="tel:18448711393" class="sd-callbtn">
+      <img src="{{ asset('assets/icons/sd-call.svg') }}" alt="">
+      Call Us: 1 (844) 871 1393
+    </a>
+  </div>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="sd-features">
+    <h2 class="sd-features__title">Features of QuickBooks Hosting By Fast Cloud Global</h2>
+    <img class="sd-features__deco" src="{{ asset('assets/images/sd-deco-right.svg') }}" alt="">
+    <div class="sd-fcards">
+    <div class="sd-fcard" style="left:10.625rem; top:21.375rem;">
+      <img class="sd-fcard__pattern" src="{{ asset('assets/images/sd-card-pattern1.svg') }}" alt="">
+      <span class="sd-fcard__icon">
+        <img class="ic-circle" src="{{ asset('assets/icons/sd-ellipse.svg') }}" alt="">
+        <img class="ic-glyph" src="{{ asset('assets/icons/sd-ic-time.svg') }}" alt="">
+      </span>
+      <h3>Save Time&nbsp;</h3>
+      <p>With our QuickBooks Cloud Hosting services, you can access and update your accounting data anytime, anywhere&mdash;without visiting the office.</p>
+    </div>
+    <div class="sd-fcard" style="left:35.8125rem; top:21.375rem;">
+      <img class="sd-fcard__pattern" src="{{ asset('assets/images/sd-card-pattern1.svg') }}" alt="">
+      <span class="sd-fcard__icon"><img class="ic-full" src="{{ asset('assets/icons/sd-ic-security.svg') }}" alt=""></span>
+      <h3>Security</h3>
+      <p>Get secure QuickBooks Cloud Hosting with a dedicated virtual environment protected against malware, hackers, and viruses.</p>
+    </div>
+    <div class="sd-fcard" style="left:61rem; top:21.375rem;">
+      <img class="sd-fcard__pattern" src="{{ asset('assets/images/sd-card-pattern1.svg') }}" alt="">
+      <span class="sd-fcard__icon"><img class="ic-full" src="{{ asset('assets/icons/sd-ic-user.svg') }}" alt=""></span>
+      <h3>Multiple User Access</h3>
+      <p>QuickBooks Hosting by Fast Cloud Global lets you securely access your data and collaborate with colleagues from anywhere.</p>
+    </div>
+    <div class="sd-fcard" style="left:86.1875rem; top:21.375rem;">
+      <img class="sd-fcard__pattern" src="{{ asset('assets/images/sd-card-pattern3.svg') }}" alt="">
+      <span class="sd-fcard__icon"><img class="ic-full" src="{{ asset('assets/icons/sd-ic-cost.svg') }}" alt=""></span>
+      <h3>Reduction In IT Cost</h3>
+      <p class="sd-fcard__desc-alt">Our third-party QuickBooks Cloud Hosting services offer a budget-friendly alternative to expensive in-house servers.</p>
+    </div>
+    <div class="sd-fcard" style="left:10.625rem; top:49.625rem;">
+      <img class="sd-fcard__pattern" src="{{ asset('assets/images/sd-card-pattern2.svg') }}" alt="">
+      <span class="sd-fcard__icon"><img class="ic-full" src="{{ asset('assets/icons/sd-ic-24x7.svg') }}" alt=""></span>
+      <h3>24X7 Expert Assistance</h3>
+      <p>Our experts are available round the clock to assist you and value your time.</p>
+    </div>
+    <div class="sd-fcard" style="left:35.8125rem; top:49.625rem;">
+      <img class="sd-fcard__pattern" src="{{ asset('assets/images/sd-card-pattern2.svg') }}" alt="">
+      <span class="sd-fcard__icon">
+        <img class="ic-circle" src="{{ asset('assets/icons/sd-ellipse.svg') }}" alt="">
+        <img class="ic-glyph" src="{{ asset('assets/icons/sd-ic-device.svg') }}" alt="">
+      </span>
+      <h3>Multiple Device Access</h3>
+      <p>Access QuickBooks anytime, on any device&mdash;laptop, tablet, or phone.</p>
+    </div>
+    <div class="sd-fcard" style="left:61rem; top:49.625rem;">
+      <img class="sd-fcard__pattern" src="{{ asset('assets/images/sd-card-pattern2.svg') }}" alt="">
+      <span class="sd-fcard__icon"><img class="ic-full" src="{{ asset('assets/icons/sd-ic-backup.svg') }}" alt=""></span>
+      <h3>Backup</h3>
+      <p>Fast Cloud Global&rsquo;s expert team performs daily data backups to keep your data safe and secure.</p>
+    </div>
+    </div>
+    <div class="sd-features__callrow">
+      <a href="tel:18448711393" class="sd-callbtn">
+        <img src="{{ asset('assets/icons/sd-call.svg') }}" alt="">
+        Call Us: 1 (844) 871 1393
+      </a>
+    </div>
+  </section>
+  @endif
+
   <!-- ================= SERVICES BAR ================= -->
+  @if ($allServices->count())
   <section class="sd-bar">
     @foreach ($allServices as $item)
       @php $icon = $serviceIcons[$item->slug] ?? ['icon' => null, 'class' => 'web']; @endphp
@@ -108,8 +190,10 @@
     <img class="sd-bar__arrow sd-bar__arrow--prev" src="{{ asset('assets/icons/sd-arrow-prev.svg') }}" alt="Previous">
     <img class="sd-bar__arrow sd-bar__arrow--next" src="{{ asset('assets/icons/sd-arrow-next.svg') }}" alt="Next">
   </section>
+  @endif
 
   <!-- ================= COMPANY STATS ================= -->
+  @if ($stats->count())
   <section class="sd-company">
     <div class="hc-cards">
       @foreach ($stats as $stat)
@@ -118,7 +202,7 @@
           <div class="hc-card__icon">
             <span></span>
             @if ($stat->icon_path)
-              <img src="{{ asset($stat->icon_path) }}" alt="">
+              <img src="{{ \App\Support\Media::url($stat->icon_path) }}" alt="">
             @endif
           </div>
           <div class="hc-card__text">
@@ -129,6 +213,7 @@
       @endforeach
     </div>
   </section>
+  @endif
 
   <!-- ================= ENQUIRE NOW ================= -->
   <section class="sd-enq">

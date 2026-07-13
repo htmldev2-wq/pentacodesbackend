@@ -30,7 +30,7 @@ class SiteSettingSeeder extends Seeder
             'vision_body' => "We want our solutions to be unique, our clients to be happy and the trust in us never to be broken. Our vision is to keep these promises intact even when we become one of the topmost IT solutions firms in the world. We strongly believe that our success is our client's growth and helps them in achieving their goals. We want the world to know us as the most reliable, creative, trustworthy, and customer-friendly company in the world by providing our clients with the most efficient and quality services.",
 
             // Services section intro (home page)
-            'services_section_intro' => 'Pentacodes Is Powered By A Team Of Young Minds — Who Are Not Just Passionate But Also Top Skilled In All These Areas.',
+            'services_section_intro' => "Pentacodes Is Powered By A Team Of Young Minds — \nWho Are Not Just Passionate But Also Top Skilled In All These Areas.",
             'services_section_body' => 'Pentacodes IT Solutions Aims To Provide Comprehensive IT Services To Customers Across UAE. We Take Up An Immense Variety Of Projects Including But Not Limited To Web Development, Digital Marketing, SEO, Mobile App Development, Web Hosting, And Ecommerce Solutions.',
 
             // Contact / footer CTA
@@ -52,6 +52,20 @@ class SiteSettingSeeder extends Seeder
             // SEO defaults
             'meta_default_title' => 'Pentacodes — Crafting Digital Experience to Help Brands Grow',
             'meta_default_description' => 'Pentacodes IT Solutions delivers web design, digital marketing, graphic design and QuickBooks cloud hosting. Trusted by 4,300+ clients — get a free consultation.',
+
+            // Default images (the bundled assets the site currently ships with) so the
+            // admin image fields show the current image. Uploading replaces them; the
+            // frontend falls back to these same assets if a field is cleared.
+            'site_logo' => 'assets/icons/logo-full.svg',
+            'site_favicon' => 'assets/icons/logo-mark.svg',
+            'home_hero_image' => 'assets/images/banner-hero-full.jpg',
+            'home_about_photo_1' => 'assets/images/about-photo1.png',
+            'home_about_photo_2' => 'assets/images/about-photo2.png',
+            'home_about_photo_tall' => 'assets/images/about-photo-tall.png',
+            'about_page_photo_image' => 'assets/images/about2-photo.jpg',
+            'about_page_thumb_image' => 'assets/images/about2-small.jpg',
+            'footer_cta_photo' => 'assets/images/afsal.png',
+            'contact_map_image' => 'assets/images/contact-map.png',
         ];
 
         foreach ($settings as $key => $value) {

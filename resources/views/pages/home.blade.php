@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
 @push('styles')
-  <link rel="stylesheet" href="{{ asset('css/home.css') }}?v=1">
+  <link rel="stylesheet" href="{{ asset('css/home.css') }}?v=49">
 @endpush
 
 @section('content')
 @php
     $setting = fn (string $key, $default = null) => \App\Models\SiteSetting::get($key, $default);
     $homeServices = \App\Models\Service::where('is_featured_on_home', true)->orderBy('sort_order')->get();
-    $stats = \App\Models\TeamStat::orderBy('sort_order')->get();
+    $stats = \App\Models\TeamStat::where('is_active', true)->orderBy('sort_order')->get();
     $testimonials = \App\Models\Testimonial::where('is_published', true)->orderBy('sort_order')->get();
-    $testimonialSlides = $testimonials->chunk(2);
-    $posts = \App\Models\BlogPost::where('is_published', true)->latest('published_at')->take(4)->get();
+    $serviceCards = \App\Models\ServiceCard::where('is_active', true)->orderBy('sort_order')->get();
+    $aboutFeatures = \App\Models\AboutFeature::where('is_active', true)->orderBy('sort_order')->get();
 
     $serviceIcons = [
         'web-designing-development' => ['icon' => 'service-web.png', 'class' => 'web'],
@@ -23,19 +23,38 @@
 
   <!-- ================= BANNER ================= -->
   <section class="home-banner">
-    <div class="banner-panel"></div>
+    <div class="banner-panel" @if ($setting('home_hero_image')) style="background-image: url('{{ \App\Support\Media::url($setting('home_hero_image')) }}')" @endif></div>
     <div class="banner-content">
-      <h1 class="banner-title">
-        {{ $setting('home_hero_line1') }}<br>
-        <strong>{{ $setting('home_hero_line2') }}</strong><br>
-        {{ $setting('home_hero_line3') }}
-      </h1>
+      @php
+        $heroSliderOn = filter_var($setting('home_hero_slider_enabled'), FILTER_VALIDATE_BOOLEAN);
+        $heroSlides = $heroSliderOn
+            ? \App\Models\BannerSlide::where('is_active', true)->orderBy('sort_order')->get()
+            : collect();
+      @endphp
+      @if ($heroSlides->count())
+        <div class="banner-title-slider">
+          @foreach ($heroSlides as $slide)
+            <h1 class="banner-title">
+              {{ $slide->line1 }}<br>
+              <strong>{{ $slide->line2 }}</strong><br>
+              {{ $slide->line3 }}
+            </h1>
+          @endforeach
+        </div>
+      @else
+        <h1 class="banner-title">
+          {{ $setting('home_hero_line1') }}<br>
+          <strong>{{ $setting('home_hero_line2') }}</strong><br>
+          {{ $setting('home_hero_line3') }}
+        </h1>
+      @endif
       <div class="banner-btns">
-        <a href="{{ route('contact') }}" class="btn btn--white">CONTACT US</a>
-        <a href="{{ route('contact') }}" class="btn btn--green btn--wide">FREE CONSULTATION</a>
+        <x-cta-button button-key="home_hero_contact_us" class="btn btn--white" />
+        <x-cta-button button-key="home_hero_free_consultation" class="btn btn--green btn--wide" />
       </div>
     </div>
 
+    @if ($homeServices->count())
     <div class="banner-services">
       @foreach ($homeServices as $i => $service)
         @php $icon = $serviceIcons[$service->slug] ?? ['icon' => null, 'class' => 'web']; @endphp
@@ -59,17 +78,19 @@
       <span class="bs-divider bs-divider--2"></span>
       <span class="bs-divider bs-divider--3"></span>
     </div>
+    @endif
   </section>
 
   <!-- ================= ABOUT ================= -->
   <section class="home-about">
     <div class="ha-photo1">
-      <img class="ha-photo1__img" src="{{ asset('assets/images/about-photo1.png') }}" alt="Pentacodes office">
+      <img class="ha-photo1__img" src="{{ \App\Support\Media::url($setting('home_about_photo_1') ?: 'assets/images/about-photo1.png') }}" alt="Pentacodes office">
       <span class="ha-photo1__overlay"></span>
-      <img class="ha-photo1__logo" src="{{ asset('assets/images/about-logo-overlay.svg') }}" alt="Pentacodes">
+      <img class="ha-photo1__logo ha-photo1__logo--mark" src="{{ asset('assets/images/about-logo-mark.svg') }}?v=1" alt="">
+      <img class="ha-photo1__logo ha-photo1__logo--text" src="{{ asset('assets/images/about-logo-wordmark.svg') }}?v=1" alt="Pentacodes">
     </div>
-    <img class="ha-photo2" src="{{ asset('assets/images/about-photo2.png') }}" alt="Pentacodes team at work">
-    <img class="ha-photo-tall" src="{{ asset('assets/images/about-photo-tall.png') }}" alt="Developer coding">
+    <img class="ha-photo2" src="{{ \App\Support\Media::url($setting('home_about_photo_2') ?: 'assets/images/about-photo2.png') }}" alt="Pentacodes team at work">
+    <img class="ha-photo-tall" src="{{ \App\Support\Media::url($setting('home_about_photo_tall') ?: 'assets/images/about-photo-tall.png') }}" alt="Developer coding">
     <div class="ha-trusted">
       <img class="ha-trusted__bg" src="{{ asset('assets/images/trustedby-bg.svg') }}" alt="">
       <img class="ha-trusted__pattern" src="{{ asset('assets/images/trustedby-pattern.png') }}" alt="">
@@ -81,28 +102,30 @@
       <p class="section-kicker">Who We Are</p>
       <h2 class="section-title">ABOUT PENTACODES</h2>
       <p class="ha-intro">{{ $setting('about_intro_text') }}</p>
+      @if ($aboutFeatures->count())
       <div class="ha-feature-slider">
         <div class="ha-feature-track">
-          <div class="ha-feature ha-feature--1">
-            <span class="ha-feature__circle"></span>
-            <p>{{ $setting('about_feature_1') }}</p>
-          </div>
-          <div class="ha-feature ha-feature--2">
-            <span class="ha-feature__circle"></span>
-            <p>{{ $setting('about_feature_2') }}</p>
-          </div>
+          @foreach ($aboutFeatures as $i => $feature)
+            <div class="ha-feature ha-feature--{{ $i + 1 }}">
+              <span class="ha-feature__circle"></span>
+              <p>{{ $feature->text }}</p>
+            </div>
+          @endforeach
         </div>
         <div class="ha-feature-dots" aria-label="About feature slider">
-          <button class="ha-feature-dot is-active" type="button" aria-label="Show feature 1"></button>
-          <button class="ha-feature-dot" type="button" aria-label="Show feature 2"></button>
+          @foreach ($aboutFeatures as $i => $feature)
+            <button class="ha-feature-dot{{ $i === 0 ? ' is-active' : '' }}" type="button" aria-label="Show feature {{ $i + 1 }}"></button>
+          @endforeach
         </div>
       </div>
+      @endif
       <p class="ha-body">{{ $setting('about_body_text') }}</p>
-      <a href="{{ route('about') }}" class="btn btn--green ha-btn">KNOW MORE</a>
+      <x-cta-button button-key="home_about_know_more" class="btn btn--green ha-btn" />
     </div>
   </section>
 
   <!-- ================= COMPANY STATS ================= -->
+  @if ($stats->count())
   <section class="home-company">
     <div class="hc-cards">
       @foreach ($stats as $stat)
@@ -111,7 +134,7 @@
           <div class="hc-card__icon">
             <span></span>
             @if ($stat->icon_path)
-              <img src="{{ asset($stat->icon_path) }}" alt="">
+              <img src="{{ \App\Support\Media::url($stat->icon_path) }}" alt="">
             @endif
           </div>
           <div class="hc-card__text">
@@ -122,108 +145,94 @@
       @endforeach
     </div>
   </section>
+  @endif
 
   <!-- ================= OUR SERVICES ================= -->
+  @if ($serviceCards->count())
   <section class="home-services">
     <div class="hs-left">
       <p class="section-kicker">What We Do</p>
       <h2 class="section-title">OUR SERVICES</h2>
-      <p class="hs-intro">{{ $setting('services_section_intro') }}</p>
+      <p class="hs-intro">{!! nl2br(e($setting('services_section_intro'))) !!}</p>
       <p class="hs-body">{{ $setting('services_section_body') }}</p>
-      <a href="{{ route('services.index') }}" class="btn btn--green hs-btn">KNOW MORE</a>
+      <x-cta-button button-key="home_services_know_more" class="btn btn--green hs-btn" />
     </div>
     <div class="hs-cards">
-      @for ($slide = 0; $slide < 2; $slide++)
-        <div class="hs-slide{{ $slide === 0 ? ' is-active' : '' }}">
-          <div class="hs-card hs-card--1">
-            <img src="{{ asset('assets/icons/svc-graphic.png') }}" alt="">
-            <p>Graphic Designing</p>
-          </div>
-          <div class="hs-card hs-card--2">
-            <img src="{{ asset('assets/icons/svc-uiux.png') }}" alt="">
-            <p>UI / UX Designing</p>
-          </div>
-          <div class="hs-card hs-card--3">
-            <img src="{{ asset('assets/icons/svc-webdev.png') }}" alt="">
-            <p>Web Development</p>
-          </div>
-          <div class="hs-card hs-card--4">
-            <img src="{{ asset('assets/icons/svc-digital.png') }}" alt="">
-            <p>Digital Marketing</p>
-          </div>
-        </div>
-      @endfor
-      <div class="hs-dots">
-        <span class="dot dot--active"></span>
-        <span class="dot"></span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= TESTIMONIALS + NEWS ================= -->
-  <section class="home-news">
-    <div class="news-green"></div>
-    <img class="news-deco" src="{{ asset('assets/images/testimonial-deco.svg') }}" alt="">
-    <div class="news-strip"></div>
-
-    <div class="tst-heading">
-      <p class="section-kicker">Client&rsquo;s Voice</p>
-      <h2 class="section-title section-title--white">TESTIMONIALS</h2>
-    </div>
-
-    <div class="tst-slider">
-      @foreach ($testimonialSlides as $slideIndex => $pair)
-        <div class="tst-slide{{ $slideIndex === 0 ? ' is-active' : '' }}">
-          @foreach ($pair as $cardIndex => $testimonial)
-            <div class="tst-card tst-card--{{ $cardIndex + 1 }}">
-              <div class="tst-card__avatar">
-                <img class="tst-card__quote" src="{{ asset('assets/icons/quote-badge.svg') }}" alt="">
-              </div>
-              <div class="tst-card__meta">
-                <p class="tst-card__name">{{ $testimonial->name }}</p>
-                <p class="tst-card__role">{{ $testimonial->role }}</p>
-                <img class="tst-card__google" src="{{ asset('assets/icons/google.svg') }}" alt="Google">
-                <img class="tst-card__stars" src="{{ asset('assets/icons/stars.svg') }}" alt="{{ $testimonial->rating }} stars">
-              </div>
-              <p class="tst-card__quote-text">{{ $testimonial->quote }}</p>
-              @if ($cardIndex === 0)
-                <span class="tst-card__bar"><span></span></span>
-              @endif
+      {{-- Cards are managed in the admin under Content Library → Our Services Cards.
+           Desktop shows up to 4 per page in the 2x2 grid; the slider + pagination
+           dots appear ONLY when there is more than one page (i.e. more than 4
+           services). With 4 or fewer, the static 2x2 grid shows and no dots. --}}
+      @php $cardPages = $serviceCards->chunk(4); @endphp
+      @foreach ($cardPages as $pageIndex => $pageCards)
+        <div class="hs-slide{{ $pageIndex === 0 ? ' is-active' : '' }}">
+          @foreach ($pageCards as $card)
+            <div class="hs-card hs-card--{{ $loop->iteration }}">
+              <img src="{{ \App\Support\Media::url($card->image_path) }}" alt="{{ $card->title }}">
+              <p>{{ $card->title }}</p>
             </div>
           @endforeach
         </div>
       @endforeach
-    </div>
-
-    <div class="tst-dots">
-      @foreach ($testimonialSlides as $slideIndex => $pair)
-        <span class="dot dot--white{{ $slideIndex === 0 ? ' dot--active' : '' }}"></span>
-      @endforeach
-    </div>
-
-    <div class="news-heading">
-      <p class="section-kicker">Our News</p>
-      <h2 class="section-title section-title--white">LATEST NEWS</h2>
-    </div>
-
-    <div class="news-posts">
-      @foreach ($posts as $post)
-        <article class="post-card">
-          @if ($post->image_path)
-            <img class="post-card__img" src="{{ asset($post->image_path) }}" alt="">
-          @endif
-          <div class="post-card__date">{{ $post->published_at?->format('d.m.Y') }}</div>
-          <span class="post-card__mins">{{ $post->read_minutes }} minutes</span>
-          <p class="post-card__title">{{ $post->title }}</p>
-          @if ($post->excerpt)
-            <p class="post-card__desc">{{ $post->excerpt }}</p>
-          @endif
-          <div class="post-card__more">
-            <span>Read More</span>
-            <img src="{{ asset('assets/icons/arrow-right.svg') }}" alt="">
-          </div>
-        </article>
-      @endforeach
+      @if ($cardPages->count() > 1)
+        <div class="hs-dots">
+          @foreach ($cardPages as $pageIndex => $pageCards)
+            <span class="dot{{ $pageIndex === 0 ? ' dot--active' : '' }}"></span>
+          @endforeach
+        </div>
+      @endif
     </div>
   </section>
+  @endif
+
+  <!-- ================= TESTIMONIALS ================= -->
+  @if ($testimonials->count())
+  <section class="home-news">
+    <div class="tst-panel">
+      <div class="news-green"></div>
+      <img class="news-deco" src="{{ asset('assets/images/testimonial-deco.svg') }}" alt="">
+      <img class="news-deco news-deco--left" src="{{ asset('assets/images/testimonial-deco-left.svg') }}" alt="">
+
+      <div class="tst-heading">
+        <p class="section-kicker">Client&rsquo;s Voice</p>
+        <h2 class="section-title section-title--white">TESTIMONIALS</h2>
+      </div>
+
+      @php $testimonialSlides = $testimonials->chunk(2); @endphp
+
+      <div class="tst-slider">
+        @foreach ($testimonialSlides as $slideIndex => $pair)
+          <div class="tst-slide{{ $slideIndex === 0 ? ' is-active' : '' }}">
+            @foreach ($pair as $testimonial)
+              <div class="tst-card">
+                <div class="tst-card__top">
+                  <div class="tst-card__avatar">
+                    <img class="tst-card__avatar-icon" src="{{ asset('assets/icons/testimonial-avatar.svg') }}" alt="">
+                    @if ($testimonial->avatar_path)
+                      <img class="tst-card__avatar-img" src="{{ \App\Support\Media::url($testimonial->avatar_path) }}" alt="{{ $testimonial->name }}">
+                    @endif
+                  </div>
+                  <div class="tst-card__meta">
+                    <p class="tst-card__name">{{ $testimonial->name }}</p>
+                    <p class="tst-card__role">{{ $testimonial->role }}</p>
+                    <img class="tst-card__google" src="{{ asset('assets/icons/google.svg') }}" alt="Google">
+                    <img class="tst-card__stars" src="{{ asset('assets/icons/stars.svg') }}" alt="{{ $testimonial->rating }} stars">
+                  </div>
+                </div>
+                <p class="tst-card__quote-text">{{ $testimonial->quote }}</p>
+                <span class="tst-card__bar"><span></span></span>
+              </div>
+            @endforeach
+          </div>
+        @endforeach
+      </div>
+
+      <div class="tst-dots">
+        @foreach ($testimonialSlides as $slideIndex => $pair)
+          <span class="dot dot--white{{ $slideIndex === 0 ? ' dot--active' : '' }}"></span>
+        @endforeach
+      </div>
+    </div>
+
+  </section>
+  @endif
 @endsection

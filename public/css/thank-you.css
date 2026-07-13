@@ -1,0 +1,118 @@
+/* ============================================================
+   Thank You page — centred confirmation, matches the site theme
+   (brand green, Montserrat, fluid-rem scale). Header + footer come
+   from the shared layout; this styles only the middle section.
+   ============================================================ */
+.thankyou {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40rem;
+  padding: 9.375rem 2.5rem 6.25rem;      /* 150 40 100 */
+  text-align: center;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(5, 115, 91, 0.07), rgba(5, 115, 91, 0) 62%),
+    #ffffff;
+}
+
+/* This page hides the footer's "Let's Talk" CTA card, so drop the big top
+   padding the black footer normally reserves for the overlapping card. */
+.site-footer--no-cta { margin-top: 0; }
+.site-footer--no-cta .footer-black { padding-top: 4rem; }
+
+.thankyou__inner {
+  max-width: 46.25rem;                   /* 740 */
+  margin: 0 auto;
+}
+
+.thankyou__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.5rem;                         /* 120 */
+  height: 7.5rem;
+  border-radius: 50%;
+  background: var(--green-mid);
+  box-shadow: 0 1.25rem 2.5rem 0 rgba(5, 115, 91, 0.28);
+  margin-bottom: 2.5rem;
+  animation: thankyouPop 0.5s ease-out both;
+}
+
+.thankyou__icon svg {
+  width: 3.75rem;                        /* 60 */
+  height: 3.75rem;
+}
+
+@keyframes thankyouPop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.thankyou__kicker {
+  font-family: var(--font-main);
+  font-weight: 600;
+  font-size: 1.125rem;                   /* 18 */
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 0.75rem;
+}
+
+.thankyou__title {
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 4.5rem;                     /* 72 */
+  line-height: 1.1;
+  color: var(--navy);
+  margin-bottom: 1.5rem;
+}
+
+.thankyou__text {
+  font-family: var(--font-alt);
+  font-size: 1.375rem;                   /* 22 */
+  line-height: 2.125rem;                 /* 34 */
+  color: #5b6b6a;
+  margin-bottom: 3rem;
+}
+
+.thankyou__actions {
+  display: flex;
+  gap: 1.25rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.thankyou__btn {
+  min-width: 15rem;                      /* 240 */
+  padding: 0 2rem;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 991px) {
+  .thankyou { min-height: 34rem; padding: 100px 32px 80px; }
+  .thankyou__title { font-size: 56px; }
+  .thankyou__text { font-size: 18px; line-height: 30px; }
+  .site-footer--no-cta .footer-black { padding-top: 56px; }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 767px) {
+  .thankyou { min-height: 60vh; padding: 80px 20px 64px; }
+  .site-footer--no-cta .footer-black { padding-top: 44px; }
+  .thankyou__icon { width: 84px; height: 84px; margin-bottom: 22px; }
+  .thankyou__icon svg { width: 42px; height: 42px; }
+  .thankyou__kicker { font-size: 12px; letter-spacing: 0.14em; }
+  .thankyou__title { font-size: 38px; margin-bottom: 12px; }
+  .thankyou__text { font-size: 15px; line-height: 24px; margin-bottom: 26px; }
+  .thankyou__actions { gap: 12px; }
+  .thankyou__btn {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    font-size: 15px;
+    border-radius: 12px;
+    padding: 0 1.5rem;
+  }
+}

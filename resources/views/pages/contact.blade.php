@@ -1,11 +1,13 @@
 @extends('layouts.app')
 
 @push('styles')
-  <link rel="stylesheet" href="{{ asset('css/contact.css') }}?v=1">
+  <link rel="stylesheet" href="{{ asset('css/contact.css') }}?v=2">
 @endpush
 
 @php
   $footerClass = 'ct-footer';
+  $contactEmail = \App\Models\SiteSetting::get('contact_email', 'sales@pentacodes.com');
+  $mapImage = \App\Support\Media::url(\App\Models\SiteSetting::get('contact_map_image') ?: 'assets/images/contact-map.png');
 @endphp
 
 @section('content')
@@ -13,7 +15,7 @@
   <!-- ================= BANNER ================= -->
   <section class="inner-banner">
     <div class="inner-banner__band">
-      <img src="{{ asset('assets/images/contact-banner.jpg') }}" alt="">
+      <img src="{{ \App\Support\Media::url($page?->banner_image_path ?: 'assets/images/contact-banner.jpg') }}" alt="">
       <h1 class="inner-banner__title">CONTACT US</h1>
     </div>
     <div class="inner-banner__crumb">
@@ -56,7 +58,7 @@
           <div class="ct-info__block ct-info__block--contact">
             <img class="ct-info__icon" src="{{ asset('assets/icons/contact-phone.svg') }}" alt="">
             <h3>Contact</h3>
-            <p>Mobile:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(+91) 8848668892, (+91) 8848668892<br>Email:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sales@pentacodes.com<br><span class="indent">info@pentacodes.com</span></p>
+            <p>Mobile:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(+91) 8848668892, (+91) 8848668892<br>Email:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ $contactEmail }}<br><span class="indent">info@pentacodes.com</span></p>
           </div>
           <div class="ct-info__block ct-info__block--hours">
             <img class="ct-info__icon" src="{{ asset('assets/icons/contact-hours.svg') }}" alt="">
@@ -65,7 +67,7 @@
           </div>
         </div>
         <a class="ct-map-link" href="https://maps.app.goo.gl/qbKPBRdaLevdpWjP6?g_st=ipc" target="_blank" rel="noopener noreferrer" aria-label="Open Pentacodes Kochi office in Google Maps">
-          <img class="ct-map" src="{{ asset('assets/images/contact-map.png') }}" alt="Map — Pentacodes Kochi office">
+          <img class="ct-map" src="{{ $mapImage }}" alt="Map — Pentacodes Kochi office">
         </a>
       </div>
 
@@ -81,7 +83,7 @@
           <div class="ct-info__block ct-info__block--contact">
             <img class="ct-info__icon" src="{{ asset('assets/icons/contact-phone.svg') }}" alt="">
             <h3>Contact</h3>
-            <p>Mobile:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+971 50 753 4313, +971 42 699 453<br>Email:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sales@pentacodes.com<br><span class="indent">info@pentacodes.com</span></p>
+            <p>Mobile:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+971 50 753 4313, +971 42 699 453<br>Email:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ $contactEmail }}<br><span class="indent">info@pentacodes.com</span></p>
           </div>
           <div class="ct-info__block ct-info__block--hours">
             <img class="ct-info__icon" src="{{ asset('assets/icons/contact-hours.svg') }}" alt="">
@@ -90,7 +92,7 @@
           </div>
         </div>
         <a class="ct-map-link" href="https://maps.app.goo.gl/Rq5UH6sQDAMaZx8F7?g_st=ipc" target="_blank" rel="noopener noreferrer" aria-label="Open Pentacodes Dubai office in Google Maps">
-          <img class="ct-map" src="{{ asset('assets/images/contact-map.png') }}" alt="Map — Pentacodes Dubai office">
+          <img class="ct-map" src="{{ $mapImage }}" alt="Map — Pentacodes Dubai office">
         </a>
       </div>
     </div>

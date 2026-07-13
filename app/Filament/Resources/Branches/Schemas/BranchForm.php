@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Branches\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Support\ImageUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -15,11 +15,10 @@ class BranchForm
             ->components([
                 TextInput::make('country')
                     ->required(),
-                FileUpload::make('flag_icon_path')
-                    ->label('Flag icon')
-                    ->image()
-                    ->directory('flags'),
-                TextInput::make('company_line'),
+                ImageUpload::make('flag_icon_path', 'Flag icon', 60, 40, 'flags')
+                    ->helperText('Recommended size: 60 × 40px. Click the × to remove the flag.'),
+                TextInput::make('company_line')
+                    ->required(),
                 Textarea::make('address')
                     ->required()
                     ->columnSpanFull(),

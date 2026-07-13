@@ -17,7 +17,7 @@
   width: 115rem;                 /* 1840 */
   height: 68.75rem;              /* 1100 */
   border-radius: 6.25rem;        /* 100 */
-  background: url("../assets/images/banner-hero-full.jpg") center / cover no-repeat, var(--green-panel);
+  background: url("../assets/images/banner-hero-full.jpg?v=2") center / cover no-repeat, var(--green-panel);
 }
 .banner-content {
   position: absolute;
@@ -32,6 +32,20 @@
   white-space: nowrap;
 }
 .banner-title strong { font-weight: 800; }
+/* Hero headline slider: stack every slide in one grid cell so the block keeps the
+   height of the tallest headline and the buttons below never jump; JS cross-fades
+   between them (see script.js). */
+.banner-title-slider { display: grid; }
+.banner-title-slider .banner-title {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+.banner-title-slider .banner-title.is-active {
+  opacity: 1;
+  visibility: visible;
+}
 .banner-btns {
   display: flex;
   gap: 0.9375rem;                /* 398-343 = 55? contact ends 343, next starts 398 → 55 */
@@ -53,9 +67,9 @@
 }
 /* item positions (generic .bs-item rules live in common.css, shared with Service Details bar) */
 .bs-item--web { left: 4.75rem; }        /* 76  (card col, as Figma) */
-.bs-item--graphic { left: 34.75rem; }   /* 556 (center 676) */
-.bs-item--digital { left: 61.25rem; }   /* 980 (center 1100) */
-.bs-item--qb { left: 87.4375rem; }      /* 1399 (card right flush with bar edge) */
+.bs-item--graphic { left: 32.96875rem; } /* label centers on 788.5 = cell 2 midpoint */
+.bs-item--digital { left: 59.46875rem; } /* label centers on 1212.5 = cell 3 midpoint */
+.bs-item--qb { left: 85.78125rem; }      /* label centers on 1633.5 (Figma) */
 
 .bs-divider--1 { left: 27.1875rem; }  /* 576-141 = 435 */
 .bs-divider--2 { left: 53.6875rem; }  /* 1000-141 = 859 */
@@ -75,6 +89,8 @@
   top: 0;
   width: 23.3125rem;             /* 373 */
   height: 27.625rem;             /* 442 */
+  isolation: isolate;            /* contain the overlay's multiply blend to this
+                                    image only, matching Figma's grouped layer */
 }
 .ha-photo1__img {
   position: absolute; inset: 0;
@@ -94,6 +110,11 @@
   width: 18.376rem;              /* 294 */
   height: 21.2716rem;            /* 340.35 */
 }
+/* Figma: the logo MARK is a white watermark with soft-light blend (photo shows
+   through), while the "Pentacodes" wordmark + tagline are solid white. Split
+   into two overlaid SVGs so the blend applies to the mark only. */
+.ha-photo1__logo--mark { mix-blend-mode: soft-light; }
+.ha-photo1__logo--text { mix-blend-mode: normal; }
 .ha-photo2 {
   position: absolute;
   left: 2.5rem;
@@ -114,6 +135,10 @@
   top: 46.5625rem;               /* 2231-1486 */
   width: 25rem;                  /* 400 */
   height: 10.3125rem;            /* 165 */
+  /* clip the decorative circle blob to the badge so it can never spill outside
+     the rounded box; radius matches the rounded-rect bg (r30 @400 in the SVG) */
+  border-radius: 1.875rem;       /* 30 */
+  overflow: hidden;
 }
 .ha-trusted__bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ha-trusted__pattern {
@@ -121,7 +146,11 @@
   right: 0; top: 0;
   height: 100%;
   transform: scaleX(-1);
-  opacity: 0.1;
+  /* the texture PNG is solid white; at plain opacity it washed the card lighter
+     than the #07725B base. multiply makes white a no-op so the card stays exactly
+     #07725B (matching Figma) while any darker grain still reads subtly. */
+  mix-blend-mode: multiply;
+  opacity: 0.15;
 }
 .ha-trusted__circle {
   position: absolute;
@@ -130,9 +159,10 @@
   width: 6.25rem; height: 6.25rem;
   border-radius: 50%;
   background: var(--green-light);
-  opacity: 0.55;                 /* soft translucent blob — only the small-mobile
-                                     rule had this; desktop/tablet rendered it fully
-                                     solid, which is why it looked different */
+  /* Figma renders this blob as a SOLID --green-light disc (sampled #4aad97 at full
+     opacity), not the translucent 0.55 it had before — keep it solid on desktop/
+     tablet to match the design. (Phone keeps its softer 0.55 in the ≤767 rule.) */
+  opacity: 1;
 }
 .ha-trusted__label {
   position: absolute;
@@ -146,14 +176,17 @@
 .ha-trusted__count {
   position: absolute;
   left: 6.5625rem;               /* 537-432 */
-  top: 5.125rem;                 /* glyph center matches Figma y2343 */
+  top: 4.75rem;                  /* tightened up under the "Trusted By" label */
   font-size: 4.375rem;           /* 70 */
   line-height: 3.75rem;
   font-weight: 500;
   letter-spacing: 0.4375rem;     /* 7 */
   color: #fff;
 }
-.ha-trusted__count span { font-size: 2.8219rem; }  /* 45.15 */
+.ha-trusted__count span {
+  font-size: 2.8219rem;          /* 45.15 */
+  vertical-align: text-top;      /* Figma superscripts the "+" to the digits' top, not the baseline */
+}
 
 .ha-content {
   position: absolute;
@@ -226,8 +259,14 @@
   position: relative;
   height: 31.25rem;              /* 500 */
   margin-top: 9.375rem;          /* 2546-2396 = 150 */
-  background: url("../assets/images/company-bg.png") center / cover no-repeat;
+  background: url("../assets/images/company-bg.png?v=2") center / cover no-repeat;
 }
+/* Figma positions each card's number+label block at a slightly different offset
+   from the card's left edge (card 1 = 186, then 232 / 208 / 208). The base
+   .hc-card__text is 186 (card 1); nudge the rest to match Figma exactly. */
+.home-company .hc-card:nth-child(2) .hc-card__text { left: 14.5rem; }   /* 232 */
+.home-company .hc-card:nth-child(3) .hc-card__text { left: 13rem; }     /* 208 */
+.home-company .hc-card:nth-child(4) .hc-card__text { left: 13rem; }     /* 208 */
 
 /* ============================================================
    OUR SERVICES  (0:2197) — page y 3046..4040, bg #f9f9f9
@@ -244,14 +283,14 @@
   width: 50.5rem;                /* 808 */
 }
 .hs-intro {
-  margin-top: 3.125rem;          /* 3416 */
+  margin-top: 2.5rem;            /* 40: title 3336..3376 → intro 3416 */
   font-size: 1.5rem;             /* 24 */
   line-height: 2.5rem;
   font-weight: 500;
   color: var(--green-panel);
 }
 .hs-body {
-  margin-top: 3.125rem;          /* 3596: 3416+80 → +100? intro 2 lines(80) + 100 */
+  margin-top: 3.75rem;           /* 60: intro 3 lines(3416..3536) → body 3596 */
   font-size: 1.25rem;            /* 20 */
   line-height: 2.5rem;
   font-weight: 500;
@@ -312,7 +351,7 @@
 .hs-card p {
   position: absolute;
   left: 4.8125rem;               /* 1066-989 = 77 */
-  top: 8.4375rem;                /* 3451-3296 = 155; lh40 → visual */
+  top: 9.6875rem;                /* 155 = 3451-3296 (20px below the 100px icon) */
   width: 100%;
   font-size: 1.5rem;             /* 24 */
   line-height: 2.5rem;
@@ -323,7 +362,7 @@
 .hs-card--2 p { left: 5.4375rem; }    /* 1486-1399 = 87 */
 .hs-card--3 img { left: 8.75rem; }    /* 1129-989 = 140 */
 .hs-card--3 p { left: 4.6875rem; }    /* 1064-989 = 75 */
-.hs-card--4 img { left: 8.5rem; }     /* 1539-1399 = 140? calc(83.33%-60)=1540-1399=141 → 8.8125rem */
+.hs-card--4 img { left: 8.8125rem; }  /* 141 (matches Figma) */
 .hs-card--4 p { left: 5.25rem; }      /* 1483-1399 = 84 */
 
 .hs-dots {
@@ -336,139 +375,149 @@
 }
 
 /* ============================================================
-   TESTIMONIALS + LATEST NEWS  (0:2309) — page y 4040..5879
+   TESTIMONIALS — matches the Figma source exactly: 2 plain (no card
+   box) testimonials per slide, decorative bar on the left one only,
+   dots page through pairs. Slides swap via display:none/flex (no
+   fade) so two slides are never simultaneously visible/overlapping.
    ============================================================ */
 .home-news {
   position: relative;
-  height: 114.9375rem;           /* 1839 */
-  overflow: hidden;              /* clip off-canvas deco (as in Figma) */
+}
+.tst-panel {
+  position: relative;
+  padding: 9.375rem 0 27.6875rem;  /* room for the heading above; bottom pad = 133px breathing room below the dots + 310px the footer card overlaps into, matching Figma */
+  overflow: hidden;              /* clip the off-canvas deco */
 }
 .news-green {
   position: absolute;
-  left: 0; top: 0;
-  width: 100%;
-  height: 73.75rem;              /* 1180 */
+  inset: 0;
   background: var(--green-panel);
-  overflow: hidden;
+  z-index: -1;
 }
 .news-deco {
   position: absolute;
-  left: 67.75rem;                /* 1084 */
-  top: -1.3125rem;               /* 4019-4040 */
-  width: 59.7873rem;             /* 956.6 */
+  right: -13.5rem;               /* pulled further off so the enlarged shape bleeds like Figma */
+  top: -0.875rem;
+  width: 59.7875rem;             /* 956.6 — full native size (Figma renders it 1:1, not 2/3) */
   height: 50.346rem;             /* 805.5 */
   transform: scaleX(-1) rotate(-11.27deg);
   pointer-events: none;
+  z-index: -1;
 }
-.news-strip {
-  position: absolute;
-  left: 0; bottom: 0;
-  width: 100%;
-  height: 41rem;                 /* 656 */
-  background: #fff;
-  overflow: hidden;
-}
-.news-strip::after {
-  content: "";
-  position: absolute; inset: 0;
-  background: url("../assets/images/servicesbar-texture.png") center / cover no-repeat;
-  mix-blend-mode: difference;
-  opacity: 0.6;
+/* faint white logo motif bleeding off the bottom-left corner. Geometry taken
+   verbatim from the Figma panel mask (168:4329): the mark is 271x274, its left
+   edge sits at panel x -73.5 (bleeds off, clipped by overflow) and its bottom
+   56.5px above the green panel's bottom. Rotation is baked into the SVG paths. */
+.news-deco--left {
+  right: auto;
+  left: -4.59375rem;             /* -73.5 — left edge off-panel; overflow clips it so only the right part shows */
+  top: auto;
+  bottom: 3.53125rem;            /* 56.5 — above the green panel's bottom */
+  width: 16.9375rem;             /* 271 */
+  height: 17.1rem;               /* 273.6 */
+  transform: none;               /* tilt is already baked into the path coords */
+  opacity: 0.07;                 /* faint white logo motif — matches Figma's ~6% white over the green */
 }
 .tst-heading {
-  position: absolute;
-  left: 51.75rem;                /* 828 */
-  top: 9.375rem;                 /* 4190-4040 = 150 */
+  position: relative;
+  text-align: center;
+  margin-bottom: 3rem;
 }
-.tst-heading .section-kicker { margin-left: 3.9375rem; }  /* 891-828 = 63 */
-.tst-slider { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-/* four testimonial-pair slides, cross-faded via .is-active (real content swap, not just fade) */
-.tst-slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.5s ease, visibility 0.5s ease;
-  pointer-events: none;
-}
+.tst-slider { position: relative; }
+.tst-slide { display: none; }
 .tst-slide.is-active {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 9.375rem;                 /* 150 */
+  padding: 0 4rem;
 }
-.tst-card { position: absolute; top: 18.125rem; }         /* 4330-4040 = 290 */
-.tst-card--1 { left: 17.375rem; }                         /* 278 */
-.tst-card--2 { left: 64.875rem; }                         /* 1038 */
+.tst-card {
+  position: relative;
+  width: 38.125rem;               /* 610 */
+}
+.tst-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.5rem;                    /* 40 */
+}
 .tst-card__avatar {
-  position: absolute;
-  left: 0;
-  top: 0.9375rem;                /* 4345-4330 */
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 0.9375rem;          /* 15 — Figma avatar sits 15px below the name top */
   width: 4.75rem; height: 4.75rem;    /* 76 */
   border-radius: 50%;
   background: var(--green-light);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.tst-card__quote {
+.tst-card__avatar-icon {
+  width: 1.875rem;                /* 30 */
+  height: 2.5rem;                 /* 40 — Figma person icon (viewBox 30×40) centered */
+}
+.tst-card__avatar-img {
   position: absolute;
-  left: 1.4375rem;               /* 301-278 = 23 */
-  top: 1.125rem;                 /* 4363-4345 = 18 */
-  width: 1.875rem;               /* 30 */
-  height: 2.5rem;                /* 40 */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
+/* Figma "Name & Company" group (0:2377): 429×150, children absolutely placed */
 .tst-card__meta {
-  position: absolute;
-  left: 7.25rem;                 /* 394-278 = 116 */
-  top: 0;
-  width: 26.8125rem;             /* 429 */
-  height: 9.375rem;              /* 150 */
+  position: relative;
+  width: 26.8125rem;              /* 429 */
+  height: 9.375rem;               /* 150 */
 }
 .tst-card__name {
-  font-size: 1.875rem;           /* 30 */
-  line-height: 3.75rem;          /* 60 */
+  position: absolute;
+  top: 0; left: 0;
+  font-size: 1.875rem;            /* 30 */
+  line-height: 3.75rem;           /* 60 */
   font-weight: 400;
   color: #fff;
 }
 .tst-card__role {
   position: absolute;
-  left: 0; top: 4.375rem;        /* 70 */
-  font-size: 1.125rem;           /* 18 */
-  letter-spacing: 0.3375rem;     /* 5.4 */
+  top: 4.375rem; left: 0;         /* 70 */
+  font-size: 1.125rem;            /* 18 */
+  line-height: normal;
+  letter-spacing: 0.3375rem;      /* 5.4 */
   color: var(--green-light);
   white-space: nowrap;
 }
 .tst-card__google {
   position: absolute;
-  left: 0; top: 7rem;            /* 112 */
+  top: 7rem; left: 0;             /* 112 */
   width: 1.5625rem; height: 1.5625rem;  /* 25 */
 }
 .tst-card__stars {
   position: absolute;
-  left: 4.3125rem;               /* 69 */
-  top: 7.25rem;                  /* 116 */
-  width: 6.875rem;               /* 110 */
-  height: 1.125rem;              /* 18 */
+  top: 7.25rem; left: 4.3125rem;  /* 116 / 69 */
+  width: 6.875rem;                /* 110 */
+  height: 1.125rem;               /* 18 */
 }
 .tst-card__quote-text {
-  position: absolute;
-  left: 0;
-  top: 10.625rem;                /* 4500-4330 = 170 */
-  width: 37.5rem;                /* 600 */
-  height: 11.25rem;              /* 180 (Figma's own clip height — text overflows on purpose) */
-  font-size: 1.25rem;            /* 20 */
-  line-height: 2.5rem;           /* 40 */
+  position: relative;
+  margin-top: 1.25rem;
+  padding-right: 2rem;             /* room for the decorative scroll bar */
+  height: 11.25rem;                /* 180 — fixed box; long reviews from the CMS scroll inside it */
+  font-size: 1.25rem;              /* 20 */
+  line-height: 2.5rem;             /* 40 */
   color: #f1f1f1;
   font-weight: 400;
   overflow-y: auto;
-  scrollbar-width: none;         /* Firefox: hide native bar, .tst-card__bar is the visual thumb */
+  scrollbar-width: none;           /* Firefox: hide native bar, .tst-card__bar is the visual thumb */
   -ms-overflow-style: none;
 }
 .tst-card__quote-text::-webkit-scrollbar { display: none; }  /* Chrome/Safari/Edge */
 .tst-card__bar {
   position: absolute;
-  left: 37.6875rem;              /* 881-278 = 603 */
-  top: 11.5rem;                  /* 4514-4330 = 184 */
-  width: 0.4375rem;              /* 7 */
-  height: 8.0625rem;             /* 129 */
+  right: 0;
+  top: 11.5rem;                    /* 184 — Figma places the bar beside the quote (quote top 170 + 14), not at the card top */
+  width: 0.4375rem;                /* 7 */
+  height: 8.0625rem;               /* 129 */
   border-radius: 0.3125rem;
   background: #fff;
 }
@@ -476,127 +525,19 @@
   position: absolute;
   left: 0; bottom: 0;
   width: 100%;
-  height: 5rem;                  /* 80 */
+  height: 5rem;                    /* 80 */
   border-radius: 0.3125rem;
   background: var(--green-light);
-  transition: top 0.1s linear;
 }
 .tst-dots {
-  position: absolute;
-  left: 56.5625rem;              /* 905 */
-  top: 43.75rem;                 /* 4740-4040 = 700 */
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 0.9375rem;
-  z-index: 5;                    /* above .tst-slide.is-active (z-index:2) so real clicks land on the dots */
+  margin-top: 2.5rem;
 }
-.news-heading {
-  position: absolute;
-  left: 8.625rem;                /* 138 */
-  top: 50.625rem;                /* 4850-4040 = 810 */
-}
-.news-posts {
-  position: absolute;
-  left: 8.625rem;                /* 138 */
-  top: 59.375rem;                /* 4990-4040 = 950 */
-  display: flex;
-  gap: 5rem;                     /* 568-488 = 80 */
-  z-index: 3;
-}
-.post-card {
-  position: relative;
-  width: 21.875rem;              /* 350 */
-  height: 27.4375rem;            /* 439 */
-  background: #fff;
-  border: 1px solid #eee;
-  border-radius: 1.875rem;       /* 30 */
-  box-shadow: 0 2.5rem 2.5rem 0 rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.post-card:hover {
-  transform: translateY(-0.625rem);
-  box-shadow: 0 2.5rem 2.5rem 0 rgba(0, 0, 0, 0.2);
-}
-.post-card:hover .post-card__img { transform: scale(1.05); }
-.post-card__img {
-  position: absolute;
-  left: 1.4375rem;               /* 23 */
-  top: 1.25rem;                  /* 20 */
-  width: 19.0625rem;             /* 305 */
-  height: 8.6875rem;             /* 139 */
-  border-radius: 0.625rem;       /* 10 */
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-.post-card__date {
-  position: absolute;
-  left: 1.4375rem;               /* 23 */
-  top: 11.1875rem;               /* 5169-4990 = 179 */
-  width: 8.125rem;               /* 130 */
-  height: 2.5rem;                /* 40 */
-  background: var(--green-panel);
-  border-radius: 0.625rem;
-  color: #fff;
-  font-size: 1.125rem;           /* 18 */
-  line-height: 1.5625rem;        /* 25 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.post-card__mins {
-  position: absolute;
-  left: 14.8125rem;              /* 375-138 = 237 */
-  top: 11.75rem;                 /* 5178-4990 = 188 */
-  font-size: 1.125rem;
-  line-height: 1.5625rem;
-  color: #676767;
-}
-.post-card__title {
-  position: absolute;
-  left: 1.4375rem;
-  top: 15.5625rem;               /* 5239-4990 = 249 */
-  width: 18.9375rem;             /* 303 */
-  font-size: 1.25rem;            /* 20 */
-  line-height: 1.875rem;         /* 30 */
-  color: var(--text-dark);
-  font-weight: 400;
-}
-.post-card__desc {
-  position: absolute;
-  left: 1.4375rem;
-  top: 20.5625rem;               /* 5319-4990 = 329 */
-  width: 19.125rem;              /* 306 */
-  font-size: 1.125rem;           /* 18 */
-  line-height: 1.875rem;
-  color: #999;
-}
-.post-card__more {
-  position: absolute;
-  left: 1.4375rem;
-  top: 23.6875rem;               /* 5369-4990 = 379 */
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-.post-card__more span {
-  font-size: 1rem;               /* 16 */
-  font-weight: 500;
-  letter-spacing: 0.3rem;        /* 4.8 */
-  text-transform: uppercase;
-  color: var(--green-panel);
-  transition: color 0.3s ease;
-}
-.post-card__more img {
-  width: 2.5313rem;              /* 40.5 */
-  height: 0.4603rem;             /* 7.36 */
-  margin-left: 0.4375rem;
-  transition: transform 0.3s ease;
-}
-.post-card__more:hover span { color: var(--green-mid); }
-.post-card__more:hover img { transform: translateX(0.375rem); }
-
-/* footer overlap on home: cta card sits 300px above news strip end */
-.site-footer--overlap { margin-top: -18.75rem; }
+/* footer overlap on home: cta card overlaps up into the green testimonials panel (top ~58%) and down into the black footer (bottom, via .footer-cta's own margin) — matches Figma */
+.site-footer--overlap { margin-top: -19.375rem; }
 
 /* ============================================================
    RESPONSIVE — tablet & mobile
@@ -611,7 +552,10 @@
     margin: 8px auto 0;
     height: 520px;
     border-radius: 32px;
-    background-position: 72% center;
+    /* anchor the crop to the top so the person's head isn't cut off — the wide
+       image is scaled to cover this short/wide panel, and a centred crop ate the
+       top of her head on tablet */
+    background-position: 72% top;
   }
   .banner-content { left: 40px; top: 120px; }
   .banner-title { font-size: 38px; line-height: 52px; white-space: normal; }
@@ -635,6 +579,17 @@
     gap: 14px;
   }
   .banner-services::-webkit-scrollbar { display: none; }
+  /* once JS upgrades the strip to an infinite Slick carousel, hand layout to
+     Slick (variableWidth keeps each card's width) inside the rounded panel */
+  .banner-services.slick-initialized { display: block; overflow: hidden; gap: 0; }
+  .banner-services.slick-initialized .slick-list { overflow: hidden; }
+  .banner-services.slick-initialized .slick-slide { margin: 0 7px; }
+  /* The bar itself is a dark panel (#0a1821), so the white icons + labels read
+     against it directly — keep the cards transparent (no green fill) and the icon
+     circles dark, matching the desktop bar. */
+  .banner-services .bs-item,
+  .banner-services .bs-item.is-highlight { background: transparent; }
+  .banner-services .bs-item .bs-icon__circle { background: var(--navy-card); }
   /* about — compact 2-column photo collage, mirroring the desktop arrangement:
      col1 = two stacked photos, col2 = tall photo spanning both rows, badge below */
   .home-about {
@@ -696,6 +651,9 @@
     height: 165px;
     margin: 6px auto 0;
   }
+  /* tablet: the base circle (left:227, solid) floats to the right of the number;
+     pull it back behind the number and make it a soft highlight like on phone */
+  .ha-trusted__circle { left: 150px; right: auto; opacity: 0.55; }
   .ha-content { position: static; width: 100%; grid-column: 1 / -1; margin-top: 12px; }
   .ha-feature {
     position: relative;
@@ -707,10 +665,17 @@
     width: 78%;
     height: auto;
     min-height: 76px;
-    padding: 16px 16px 16px 37px;
+    /* left padding clears the bullet so the text starts AFTER the circle instead
+       of overlapping it (same fix as phone) */
+    padding: 16px 16px 16px 74px;
     margin-top: 0;
     scroll-snap-align: start;
     border-radius: 16px;
+    /* drop the light card box (bg + border + soft shadow) on mobile — on the
+       white page it just reads as a faint grey shade behind the bullet/text */
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .ha-feature-slider {
     position: relative;
@@ -718,6 +683,9 @@
     margin-top: 20px;
     overflow: hidden;
   }
+  /* Slick forces its slides to display:block, dropping the flex centering — restore
+     it so the circle bullet + text sit on one centred row */
+  .ha-feature-slider .slick-slide { display: flex; align-items: center; }
   .ha-feature-track {
     display: flex;
     gap: 14px;
@@ -748,7 +716,7 @@
     width: 22px;
     background: var(--green-panel);
   }
-  .ha-feature__circle { width: 42px; height: 42px; top: 16px; left: 16px; }
+  .ha-feature__circle { width: 42px; height: 42px; top: 50%; left: 16px; transform: translateY(-50%); }
   .ha-feature p {
     position: static;
     z-index: 1;
@@ -771,11 +739,21 @@
     overflow: hidden;
     background-position: 38% center;
   }
+  /* full-bleed slider: no side padding, so the first card sits flush against the
+     screen's left edge and the next card runs to the right edge (no gaps at the
+     borders); the gaps between cards come from the slide's right margin below */
   .home-company .hc-cards {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 0;
+    padding-right: 0;
     transform: none;
   }
+  /* The desktop nth-child text nudges (232/208px, needed for the wide 391px cards)
+     have high specificity and leak into mobile, shoving cards 2-4's number+label
+     off the 230px card so they get clipped (invisible). Reset them to the shared
+     mobile text position so every card's counter + label shows. */
+  .home-company .hc-card:nth-child(2) .hc-card__text,
+  .home-company .hc-card:nth-child(3) .hc-card__text,
+  .home-company .hc-card:nth-child(4) .hc-card__text { left: 104px; }
 
   /* services */
   .home-services { height: auto; padding: 90px 24px 60px; }
@@ -806,6 +784,11 @@
     margin-top: 0;
     text-align: center;
     scroll-snap-align: center;
+    /* drop the white card box (border + soft shadow) on mobile — on the white
+       page it just reads as a faint grey shade behind the icon/label */
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .hs-card img,
   .hs-card--2 img, .hs-card--3 img, .hs-card--4 img {
@@ -824,65 +807,22 @@
   }
   .hs-dots { position: static; margin-top: 8px; justify-content: center; }
 
-  /* testimonials + news */
-  .home-news { height: auto; }
-  .news-green { position: absolute; height: 100%; }
-  .news-strip { display: none; }
-  .home-news { background: var(--green-panel); padding: 60px 24px 60px; }
-  .tst-heading { position: static; text-align: center; }
+  /* testimonials */
+  .home-news { padding-bottom: 60px; }
+  .tst-panel { padding: 60px 24px 40px; }
+  .tst-heading { text-align: center; }
   .tst-heading .section-kicker { margin-left: 0; }
-  .tst-slider { position: static; margin-top: 40px; }
-  /* the active slide's pair becomes a swipeable row */
-  .tst-slide { position: static; inset: auto; opacity: 1; visibility: visible; transition: none; display: none; }
-  .tst-slide.is-active {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 20px;
-    padding-bottom: 8px;
-  }
-  .tst-slide.is-active::-webkit-scrollbar { display: none; }
-  .tst-card {
-    position: relative;
-    top: 0; left: 0 !important;
-    flex: 0 0 86%;
-    padding: 24px 20px;
-    min-height: 0;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 20px;
-    scroll-snap-align: center;
-  }
-  .tst-card__avatar { position: relative; top: 0; }
-  .tst-card__meta { position: relative; left: 0; margin-top: 16px; height: auto; width: 100%; }
-  .tst-card__role { position: static; margin-top: 6px; }
-  .tst-card__google { position: relative; top: 0; margin-top: 14px; }
-  .tst-card__stars { left: 44px; top: auto; bottom: 2px; }
-  .tst-card__quote-text { position: static; width: 100%; height: auto; overflow: visible; font-size: 16px; line-height: 30px; margin-top: 18px; }
-  .tst-card__bar { display: none; }
-  .tst-dots { position: static; margin-top: 32px; justify-content: center; }
-  .news-heading { position: static; margin-top: 60px; text-align: center; }
-  .news-posts {
-    position: static;
-    margin-top: 40px;
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 18px;
-    padding: 4px 4px 40px;         /* room for the card shadow */
-    z-index: auto;
-  }
-  .news-posts::-webkit-scrollbar { display: none; }
-  .post-card { flex: 0 0 310px; width: 310px; scroll-snap-align: center; }
-  .post-card__title { width: calc(100% - 46px); }
-  .post-card__img { width: calc(100% - 46px); }
-  .post-card__mins { left: auto; right: 23px; }
+  .tst-slide.is-active { flex-direction: column; gap: 40px; padding: 0 24px; }
+  .tst-card { width: 100%; }
+  .tst-card__bar { display: none; }        /* stacked full-width cards just flow naturally instead of scrolling internally */
+  .tst-card__quote-text { padding-right: 0; height: auto; overflow: visible; }
+  /* undo the desktop absolute Figma layout so the meta flows on narrow cards */
+  .tst-card__avatar { margin-top: 0; }
+  .tst-card__meta { position: static; width: auto; height: auto; }
+  .tst-card__name, .tst-card__role, .tst-card__google, .tst-card__stars { position: static; top: auto; left: auto; }
+  .tst-card__role { margin-top: 2px; }
+  .tst-card__google { display: inline-block; vertical-align: middle; margin-top: 8px; }
+  .tst-card__stars { display: inline-block; vertical-align: middle; margin-left: 8px; }
   .news-deco { display: none; }
 
   .site-footer--overlap { margin-top: 60px; }
@@ -894,7 +834,10 @@
     border-radius: 20px;
     background-position: 73% center;
   }
-  .banner-content { left: 18px; top: 46px; right: 18px; }
+  /* content is positioned against the full-width section, but the panel has a 16px
+     side margin — 18px put the text just 2px inside the panel (looked like no
+     padding). 40px = 16px panel margin + 24px inner padding. */
+  .banner-content { left: 40px; top: 46px; right: 40px; }
   .banner-title {
     max-width: 240px;
     font-size: 19px;
@@ -988,7 +931,10 @@
     border-radius: 12px;
     overflow: hidden;
   }
-  .ha-trusted__circle { width: 54px; height: 54px; left: auto; right: 14px; top: 18px; opacity: 0.55; }
+  /* pull the decorative blob inward (was jammed at right:14) so it reads as a
+     highlight behind the number rather than floating on the edge — matches the
+     desktop proportion where the circle's right edge sits ~35px from the edge */
+  .ha-trusted__circle { width: 54px; height: 54px; left: auto; right: 35px; top: 18px; opacity: 0.55; }
   .ha-trusted__label {
     left: 0;
     top: 21px;
@@ -1016,18 +962,25 @@
     margin-top: 10px;
   }
   .ha-feature-slider { margin-top: 18px; }
+  /* Slick forces its slides to display:block, which drops the flex centering the
+     base rule sets — restore it (more specific than slick) so the circle bullet
+     and text sit on one centred row. */
+  .ha-feature-slider .slick-slide { display: flex; align-items: center; }
   .ha-feature {
     flex-basis: 76%;
     width: 76%;
     min-height: 70px;
-    padding: 13px 14px 13px 32px;
+    /* left padding clears the bullet so the text starts AFTER the circle instead
+       of overlapping its centre (which clipped the first letter on phones) */
+    padding: 13px 14px 13px 62px;
     border-radius: 14px;
   }
   .ha-feature__circle {
     width: 38px;
     height: 38px;
-    left: 13px;
-    top: 13px;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
   }
   .ha-feature p {
     font-size: 12px;
@@ -1080,39 +1033,11 @@
     font-weight: 400;
   }
   .home-news { padding: 42px 16px; }
-  .tst-card { flex-basis: 100%; }
   .tst-card__role {
     white-space: normal;
     letter-spacing: 2px;
     line-height: 24px;
   }
-  .tst-card__quote { left: 23px; }
-  .post-card { flex-basis: 100%; width: 100%; height: 370px; border-radius: 16px; }
-  .post-card__img { height: 116px; border-radius: 8px; }
-  .post-card__date {
-    width: 98px;
-    height: 30px;
-    font-size: 12px;
-    top: 148px;
-  }
-  .post-card__mins {
-    right: 18px;
-    top: 151px;
-    font-size: 12px;
-  }
-  .post-card__title {
-    top: 198px;
-    font-size: 15px;
-    line-height: 22px;
-  }
-  .post-card__desc {
-    top: 268px;
-    font-size: 13px;
-    line-height: 20px;
-    width: calc(100% - 46px);
-  }
-  .post-card__more { top: 326px; }
-  .post-card__more span { letter-spacing: 2px; }
 }
 
 /* Responsive type and spacing polish */
@@ -1131,8 +1056,7 @@
   }
   .ha-content .section-title,
   .hs-left .section-title,
-  .tst-heading .section-title,
-  .news-heading .section-title {
+  .tst-heading .section-title {
     font-size: 26px;
     line-height: 34px;
   }
@@ -1184,16 +1108,9 @@
     line-height: 30px;
   }
   .tst-card__role {
+    margin-top: 2px;
     font-size: 13px;
     line-height: 20px;
-  }
-  .post-card__title {
-    font-size: 16px;
-    line-height: 23px;
-  }
-  .post-card__desc {
-    font-size: 13px;
-    line-height: 21px;
   }
 }
 
@@ -1204,8 +1121,7 @@
   }
   .ha-content .section-title,
   .hs-left .section-title,
-  .tst-heading .section-title,
-  .news-heading .section-title {
+  .tst-heading .section-title {
     font-size: 21px;
     line-height: 27px;
   }
@@ -1245,25 +1161,80 @@
     font-size: 13px;
     line-height: 19px;
   }
-  .post-card__title {
-    font-size: 15px;
-    line-height: 22px;
-  }
-  .post-card__desc {
-    font-size: 12px;
-    line-height: 19px;
-  }
   .tst-card__quote-text {
     font-size: 12px;
     line-height: 20px;
   }
+  .tst-card__top { gap: 16px; }     /* desktop's 40px gap leaves too little room for google+stars on one line */
   .tst-card__name {
     font-size: 18px;
     line-height: 24px;
   }
   .tst-card__role {
+    margin-top: 2px;
     font-size: 12px;
     line-height: 17px;
     letter-spacing: 1px;
   }
+}
+
+/* ============================================================
+   SLICK SLIDER — MOBILE / TABLET ONLY (≤1024px)
+   Desktop keeps the original custom sliders untouched; Slick is
+   initialised only below this breakpoint (see script.js). Every
+   rule here is scoped inside the media query so it can never
+   affect the desktop UI.
+   ============================================================ */
+@media (max-width: 1024px) {
+  /* Slick's generated dots, restyled to match the site's .dot pills */
+  .slick-dots {
+    position: static;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .slick-dots li { position: static; width: auto; height: auto; margin: 0; }
+  .slick-dots li button {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--green-light);
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    cursor: pointer;
+    transition: width 0.3s ease, background-color 0.3s ease;
+  }
+  .slick-dots li button:before { display: none; }
+  .slick-dots li.slick-active button { width: 22px; background: var(--green-panel); }
+
+  /* Testimonials: each slide is the original stacked pair of cards */
+  .tst-dots { display: none; }
+  .tst-slider.slick-initialized .slick-slide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 0 24px;
+    height: auto;
+  }
+  .tst-slider .slick-dots li button { background: rgba(255, 255, 255, 0.5); }
+  .tst-slider .slick-dots li.slick-active button { background: #fff; }
+
+  /* Our Services: card carousel (cards keep their existing mobile styling) */
+  .hs-dots { display: none; }
+  .hs-cards .slick-list { padding: 4px 0 12px; }
+
+  /* About: feature carousel */
+  .ha-feature-dots { display: none; }
+  .ha-feature-track.slick-initialized { display: block; overflow: visible; }
+  .ha-feature-track.slick-initialized::after { display: none; }
+  .ha-feature-slider .slick-list { padding: 4px 0; }
 }

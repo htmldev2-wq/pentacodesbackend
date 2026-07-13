@@ -19,10 +19,15 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             ServiceSeeder::class,
             TestimonialSeeder::class,
-            BlogPostSeeder::class,
             TeamStatSeeder::class,
             BranchSeeder::class,
             SiteSettingSeeder::class,
+            PageSeeder::class,
+            CtaButtonSeeder::class,
+            SeoMetaSeeder::class,
+            BannerSlideSeeder::class,
+            ServiceCardSeeder::class,
+            AboutFeatureSeeder::class,
         ]);
     }
 }

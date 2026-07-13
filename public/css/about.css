@@ -17,23 +17,70 @@
   width: 61.78125rem;            /* 988.5 */
   height: 63.5327rem;            /* 1016.5 */
 }
-.ab-about__deco,
-.ab-about__collage {
-  position: absolute;
-  display: block;
-  height: auto;
-}
+/* ---- Figma has three layers: deco shape + main photo + small tinted thumb ---- */
 .ab-about__deco {
-  left: 0;
-  top: 5.6%;
-  width: 89%;
+  /* Figma "Vector 5" (viewBox 1023.13×832.58) rotated 11.27°. Its rotated
+     bounding box is 1166×1016 and sits at page x=-178, section-top y=0.
+     Centering the natural-size element and rotating lands the AABB there. */
+  position: absolute;
+  left: -6.65625rem;             /* element top-left so the rotated AABB = (-178, 0) */
+  top: 5.75rem;
+  width: 63.9375rem;             /* 1023.13 native width */
+  height: 52rem;                 /* 832.58 — explicit (SVG is width/height:100%) */
+  max-width: none;               /* opt out of the global img max-width:100% */
+  transform: rotate(11.27deg);
+  transform-origin: center;
+  mix-blend-mode: multiply;
+  z-index: 0;
+  pointer-events: none;
 }
-.ab-about__collage {
-  left: 6.5%;
-  top: 5.4%;
-  width: 72.25%;
+.ab-about__photo {
+  position: absolute;
+  left: 6.78%;                   /* 67 / 988.5 */
+  top: 6.79%;                    /* 69 / 1016.5 */
+  width: 67.68%;                 /* 669 / 988.5 */
+  height: 65.52%;                /* 666 / 1016.5 */
+  border-radius: 1.875rem;       /* 30 */
+  object-fit: cover;
   z-index: 1;
 }
+.ab-about__thumb {
+  position: absolute;
+  left: 38.54%;                  /* 381 / 988.5 */
+  top: 43.29%;                   /* 440 / 1016.5 */
+  width: 40.46%;                 /* 400 / 988.5 */
+  height: 39.35%;                /* 400 / 1016.5 */
+  border-radius: 1.875rem;       /* 30 */
+  overflow: hidden;
+  z-index: 2;
+}
+.ab-about__thumb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ab-about__thumb-tint {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 114, 91, 0.5);
+  mix-blend-mode: multiply;
+}
+/* the mark + wordmark share one 295x341 viewBox, so overlaying both at the same
+   box reconstructs the full logo — but only the mark blends (soft-light) into the
+   photo as a faint watermark, matching Figma; the wordmark stays crisp white */
+.ab-about__thumb-mark,
+.ab-about__thumb-wordmark {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 74%;                    /* 295 / 400 */
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.ab-about__thumb-mark { mix-blend-mode: soft-light; }
 .ab-about__content {
   position: absolute;
   left: 62.5rem;                 /* 1000 */
@@ -165,7 +212,7 @@
 .ab-company {
   position: relative;
   height: 31.25rem;              /* 500 */
-  background: url("../assets/images/company-bg.png") center / cover no-repeat;
+  background: url("../assets/images/company-bg.png?v=2") center / cover no-repeat;
 }
 
 /* ============================================================
@@ -181,21 +228,15 @@
   .ab-about { height: auto; margin-top: 48px; padding: 0 24px; }
   .ab-about__visual {
     position: relative;
-    width: min(74vw, 460px);
+    width: min(78vw, 480px);
     max-width: 100%;
     height: auto;
-    aspect-ratio: 1428 / 1542;
+    aspect-ratio: 1 / 1.02;      /* photo top-left + thumb overlapping bottom-right */
     margin: 0 auto;
   }
-  .ab-about__deco {
-    display: none;
-  }
-  .ab-about__collage {
-    left: 0;
-    top: 0;
-    width: 100%;
-    transform: none;
-  }
+  .ab-about__deco { display: none; }
+  .ab-about__photo { left: 0; top: 0; width: 84%; height: 74%; }
+  .ab-about__thumb { left: auto; right: 0; top: auto; bottom: 0; width: 55%; height: 55%; }
   .ab-about__content { position: static; width: 100%; margin-top: 32px; }
   .ab-about__intro { font-size: 20px; line-height: 32px; }
   .ab-about__body { width: 100%; font-size: 16px; line-height: 30px; }
@@ -220,30 +261,26 @@
     overflow: hidden;
     background-position: 38% center;
   }
+  /* full-bleed slider (same as the home company strip): no side padding, so the
+     cards run to the screen edges instead of sitting inside 24px gaps */
   .ab-company .hc-cards {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 0;
+    padding-right: 0;
     transform: none;
   }
   .ab-strip { height: auto; padding-bottom: 40px; }
+  /* drop the faint diagonal texture band on mobile — it just reads as noise */
+  .ab-strip::after { display: none; }
   .ab-footer { margin-top: 40px; }
 }
 
 @media (max-width: 767px) {
   .ab-about { padding: 0 16px; margin-top: 32px; }
   .ab-about__visual {
-    width: min(88vw, 330px);
+    width: min(88vw, 360px);
     max-width: 100%;
   }
-  .ab-about__deco {
-    display: none;
-  }
-  .ab-about__collage {
-    left: 0;
-    top: 0;
-    width: 100%;
-    transform: none;
-  }
+  .ab-about__deco { display: none; }
   .ab-about__intro { font-size: 14px; line-height: 22px; font-weight: 400; }
   .ab-about__body { font-size: 12px; line-height: 20px; font-weight: 400; }
   .ab-about__more { font-size: 12px; line-height: 18px; margin-top: 20px; }
@@ -256,8 +293,8 @@
   .ab-mission__body { font-size: 12px; line-height: 20px; }
   .ab-company { padding: 32px 0; }
   .ab-company .hc-cards {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 0;
+    padding-right: 0;
   }
 }
 

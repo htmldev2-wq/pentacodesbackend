@@ -79,7 +79,7 @@
   display: flex;
   align-items: center;
   gap: 0.9375rem;                /* 15 */
-  font-size: 1.125rem;           /* 18 */
+  font-size: 1.125rem;           /* 18 — Figma "View Details" */
   line-height: 2.5rem;           /* 40 */
   font-weight: 500;
   color: var(--green-panel);
@@ -93,7 +93,7 @@
 .sv-card__more:hover { color: var(--green-mid); transform: translateX(0.5rem); }
 .sv-card__badge {
   position: absolute;
-  right: 2.6875rem;              /* 675-(632-57)-60 = 40? circle at 632 abs-in-card → right = 675-575-60 = 40+... (panel 675: circle x 575 in panel, w60 → right 40) */
+  right: 2.5rem;                 /* 40 — 40px inset from panel's right edge (matches Figma) */
   top: 2.5rem;                   /* 1326-1286 = 40 */
   width: 3.75rem; height: 3.75rem;    /* 60 */
 }
@@ -123,21 +123,17 @@
    RESPONSIVE — tablet & mobile
    ============================================================ */
 @media (max-width: 1024px) {
-  /* the four service cards become a swipeable slider */
+  /* the four service cards stack as a normal vertical list */
   .sv-grid {
     width: 100%;
     padding: 0 24px 12px;
     margin-top: 48px;
     display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    flex-direction: column;
+    align-items: center;
     gap: 20px;
   }
-  .sv-grid::-webkit-scrollbar { display: none; }
-  .sv-card { flex: 0 0 86%; width: 86%; height: auto; padding-bottom: 32px; scroll-snap-align: center; }
+  .sv-card { flex: 0 0 auto; width: 100%; max-width: 520px; height: auto; padding-bottom: 32px; }
   .sv-card__photo { width: 100%; height: auto; aspect-ratio: 789/500; }
   .sv-card__panel {
     position: relative;
@@ -158,7 +154,7 @@
 
 @media (max-width: 767px) {
   .sv-grid { padding: 0 16px 12px; margin-top: 34px; gap: 14px; }
-  .sv-card { flex-basis: 82%; width: 82%; padding-bottom: 22px; }
+  .sv-card { flex-basis: auto; width: 100%; max-width: 460px; padding-bottom: 22px; }
   .sv-card__photo { aspect-ratio: 789/560; border-radius: 14px; }
   .sv-card__panel {
     width: calc(100% - 16px);

@@ -6,10 +6,9 @@
 .sd-banner__band { height: 34.4956rem; }   /* 551.93 */
 .sd-banner__title {
   position: absolute;
-  left: 0;
+  left: 8.5625rem;               /* 137 — Figma: both lines flush left */
   top: 11.375rem;                /* 322-140 = 182 */
-  width: 52.75rem;               /* centered on x=422 */
-  text-align: center;
+  text-align: left;
   font-size: 5rem;               /* 80 */
   line-height: 6.125rem;         /* rows at 322/420 */
   font-weight: 400;
@@ -24,9 +23,9 @@
   height: 25.8125rem;            /* 413 */
   border: 1px solid #fff;
   border-radius: 1.25rem;        /* 20 */
-  background: rgba(5, 115, 91, 0.35);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(5, 115, 91, 0.15);   /* Figma 60:705 — translucent glass */
+  -webkit-backdrop-filter: blur(1rem);  /* Figma background-blur on the glass card */
+          backdrop-filter: blur(1rem);
   box-shadow: inset 0 -0.25rem 3.125rem 0 var(--green-panel);
   z-index: 4;
 }
@@ -70,63 +69,64 @@
   display: flex;
   align-items: center;
 }
-.f-phone__select { position: relative; height: 100%; display: flex; align-items: center; }
-.f-phone__code {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-left: 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 300;
-  color: #fff;
-  border: none;
+/* ---- intl-tel-input country selector, restyled for the glass form ---- */
+.f-phone .iti { flex: 1; width: 100%; }
+.f-phone .iti__selected-country {
+  background: transparent;
+  height: 100%;
   border-right: 1px solid #fff;
-  padding-right: 0.75rem;
-  height: 1.5rem;
-  background: none;
-  cursor: pointer;
+  /* breathing room after the dial code before the input text (intl-tel-input
+     sizes the input's padding-left from this container's width) */
+  padding-right: 0.875rem;
 }
-.f-phone__arrow {
-  width: 1rem; height: 1rem;
-  transform: rotate(180deg);
-  filter: brightness(0) invert(1);
-  transition: transform 0.2s ease;
-}
-.f-phone__code[aria-expanded="true"] .f-phone__arrow { transform: rotate(0deg); }
-.f-phone__list {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 0.5rem);
-  min-width: 9rem;
-  background: #0f212d;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 0.625rem;
-  padding: 0.375rem 0;
-  list-style: none;
-  z-index: 30;
-  box-shadow: 0 0.75rem 1.5rem 0 rgba(0, 0, 0, 0.35);
-}
-.f-phone__list[hidden] { display: none; }
-.f-phone__list li {
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 400;
+.f-phone .iti__selected-country:hover,
+.f-phone .iti__selected-country:focus { background: transparent; }
+.f-phone .iti__selected-country-primary { padding: 0 0.5rem 0 1.25rem; }
+.f-phone .iti__selected-dial-code {
   color: #fff;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+  font-size: 0.875rem;         /* 14 — match the placeholders */
+  font-weight: 300;
+  margin-left: 0.375rem;
 }
-.f-phone__list li:hover,
-.f-phone__list li:focus,
-.f-phone__list li[aria-selected="true"] {
-  background: rgba(255, 255, 255, 0.12);
-}
-.f-phone input {
+.f-phone .iti__arrow { border-top-color: #fff; }
+.f-phone .f-phone__input {
   position: static;
   border: none;
-  flex: 1;
-  width: auto;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 300;
 }
+/* dropdown panel — dark to match the form */
+.f-phone .iti__dropdown-content {
+  background: #0f212d;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.625rem;
+  box-shadow: 0 0.75rem 1.5rem 0 rgba(0, 0, 0, 0.35);
+  padding-top: 0.25rem;
+}
+/* intl-tel-input's inline mode pulls the search box UP over the phone input
+   (position:absolute; negative top), which made it overlap the field and
+   become unreadable. Let it flow at the top of the dropdown instead, clearly
+   below the input. */
+.f-phone .iti__search-input {
+  position: relative;
+  top: 0;
+  height: auto;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  /* Clear the magnifying-glass icon (fixed at left:8px, 14px wide) so the
+     typed text doesn't start on top of it. Icon is px-based, so is this. */
+  padding-left: 32px;
+  background: transparent;
+  color: #fff;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.f-phone .iti__search-input::placeholder { color: rgba(255, 255, 255, 0.55); }
+.f-phone .iti__country { color: #fff; }
+.f-phone .iti__country.iti__highlight { background: rgba(255, 255, 255, 0.12); }
+.f-phone .iti__dial-code { color: rgba(255, 255, 255, 0.55); }
 .sd-enquiry__form .f-email { left: 0; top: 3.875rem; }        /* 385-323 = 62 */
 .sd-enquiry__form .f-website { left: 18.5rem; top: 3.875rem; }
 .sd-enquiry__form .f-message { left: 0; top: 8.5625rem; width: 36rem; height: 1.75rem; }  /* 460-323=137; line at 487 */
@@ -146,6 +146,13 @@
   background: var(--green-light);
   color: #fff;
   transform: translateY(-0.1875rem);
+}
+.sd-enquiry__form .form-feedback {
+  position: absolute;
+  left: 0;
+  top: 16.5rem;
+  width: 36rem;
+  color: #fff;
 }
 
 /* ---------- intro ---------- */
@@ -250,7 +257,12 @@
 .sd-band::before {
   content: "";
   position: absolute; inset: 0;
-  background: url("../assets/images/sd-band-watermark.png?v=2") center / cover no-repeat;
+  /* Watermark "F" tinted brand-green @ ~6% (#05735B0F). The PNG's alpha channel
+     is the F shape, so use it as a mask and fill with the green instead of
+     painting the PNG's own near-white color. */
+  background: #05735b0f;
+  -webkit-mask: url("../assets/images/sd-band-watermark.png?v=2") center / cover no-repeat;
+          mask: url("../assets/images/sd-band-watermark.png?v=2") center / cover no-repeat;
   border-radius: 1.25rem;
   pointer-events: none;
 }
@@ -355,12 +367,19 @@
   text-transform: uppercase;
 }
 .sd-features__deco {
+  /* Figma node 60:787 — faint "F" watermark. Authoritative dev-mode placement:
+     inset-[52.09% -10.81% 38.72% 73.54%] → rotated AABB 715.6×719.5 at page
+     x1412 / section-top 794, bleeding off the right edge (right inset is
+     negative). Shape is natural 520×530.587 rotated 30°; element is centred so
+     the rotated AABB lands at (1412, 794). */
   position: absolute;
-  left: 88.25rem;                /* 1412 */
-  top: 49.625rem;                /* 794 */
-  width: 44.6875rem;             /* 715 */
-  height: 45rem;                 /* 720 */
+  left: 94.36rem;               /* 1509.8 — so rotated AABB.x = 1412 */
+  top: 55.53125rem;             /* 888.5 — so rotated AABB.y = 794 */
+  width: 32.5rem;               /* 520 natural */
+  height: 33.1625rem;           /* 530.587 natural */
+  max-width: none;              /* opt out of global img max-width:100% */
   transform: rotate(30deg);
+  transform-origin: center;
   pointer-events: none;
 }
 .sd-fcards { display: contents; }  /* transparent on desktop; becomes the slider track on mobile */
@@ -480,7 +499,7 @@
 .sd-company {
   position: relative;
   height: 31.25rem;              /* 500 */
-  background: url("../assets/images/company-bg.png") center / cover no-repeat;
+  background: url("../assets/images/company-bg.png?v=2") center / cover no-repeat;
 }
 
 /* ---------- enquire now card ---------- */
@@ -559,6 +578,14 @@
   transform: translateY(-0.1875rem);
   box-shadow: 0 0.625rem 1.5625rem 0 rgba(7, 114, 91, 0.4);
 }
+.sd-enq__form .form-feedback {
+  position: absolute;
+  left: 6.8125rem;
+  top: 23rem;                     /* below the message field and submit button */
+  width: 57.5625rem;
+  margin: 0;
+  color: #fff;
+}
 
 /* ---------- footer offset ---------- */
 .sd-footer { margin-top: 9.375rem; }   /* 6437-6287 = 150 */
@@ -568,7 +595,7 @@
    ============================================================ */
 @media (max-width: 1024px) {
   .sd-banner__band { height: auto; padding-bottom: 40px; }
-  .sd-banner__title { position: relative; width: 100%; top: 0; margin-top: 90px; font-size: 36px; line-height: 48px; }
+  .sd-banner__title { position: relative; left: 0; width: 100%; top: 0; margin-top: 90px; font-size: 36px; line-height: 48px; text-align: center; }
   .sd-enquiry { position: relative; left: 0; top: 0; width: calc(100% - 48px); height: auto; margin: 32px auto 0; padding-bottom: 28px; }
   .sd-enquiry__form { position: relative; left: 0; top: 0; width: calc(100% - 48px); margin: 20px auto 0; }
   .sd-enquiry__form input, .sd-enquiry__form .f-phone { position: relative; left: 0 !important; top: 0 !important; width: 100%; margin-top: 16px; }
@@ -656,7 +683,7 @@
   /* .bs-item mobile layout is shared in common.css — bar becomes a slider */
   .sd-bar {
     height: auto;
-    padding: 20px 16px 28px;
+    padding: 20px 0 28px;
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -666,6 +693,11 @@
     gap: 14px;
   }
   .sd-bar::-webkit-scrollbar { display: none; }
+  /* JS upgrades this strip to an infinite Slick carousel — full-bleed like the
+     home strip: no side padding + right-only slide gap, so cards touch the edges */
+  .sd-bar.slick-initialized { display: block; overflow: hidden; gap: 0; }
+  .sd-bar.slick-initialized .slick-list { overflow: hidden; }
+  .sd-bar.slick-initialized .slick-slide { margin: 0 16px 0 0; }
 
   .sd-company {
     height: auto;
@@ -674,9 +706,11 @@
     overflow: hidden;
     background-position: 38% center;
   }
+  /* full-bleed slider (same as the home company strip): no side padding so the
+     cards run to the screen edges */
   .sd-company .hc-cards {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 0;
+    padding-right: 0;
     transform: none;
   }
 
@@ -685,6 +719,7 @@
   .sd-enq__form { display: block; }
   .sd-enq__field { position: static !important; width: 100% !important; margin-top: 22px; }
   .sd-enq__submit { position: static; margin-top: 26px; }
+  .sd-enq__form .form-feedback { position: static; width: auto; margin-top: 16px; }
 
   .sd-footer { margin-top: 60px; }
 }

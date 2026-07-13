@@ -3,7 +3,8 @@
     $setting = fn (string $key, $default = null) => \App\Models\SiteSetting::get($key, $default);
 @endphp
   <!-- ================= FOOTER ================= -->
-  <footer class="site-footer {{ $footerClass ?? 'site-footer--overlap' }}">
+  <footer class="site-footer {{ $footerClass ?? 'site-footer--overlap' }}{{ ($hideFooterCta ?? false) ? ' site-footer--no-cta' : '' }}">
+    @unless ($hideFooterCta ?? false)
     <div class="footer-cta">
       <img class="footer-cta__blob" src="{{ asset('assets/images/footer-card-blob.svg') }}" alt="">
       <div class="footer-cta__inner">
@@ -24,7 +25,7 @@
         </div>
         <div class="footer-cta__right">
           <div class="footer-cta__person">
-            <img class="footer-cta__photo" src="{{ asset('assets/images/afsal.png') }}" alt="{{ $setting('footer_cta_person_name') }}">
+            <img class="footer-cta__photo" src="{{ \App\Support\Media::url($setting('footer_cta_photo') ?: 'assets/images/afsal.png') }}" alt="{{ $setting('footer_cta_person_name') }}">
             <div>
               <p class="footer-cta__name">{{ $setting('footer_cta_person_name') }}</p>
               <p class="footer-cta__role">{{ $setting('footer_cta_person_role') }}</p>
@@ -41,6 +42,7 @@
         </div>
       </div>
     </div>
+    @endunless
 
     <div class="footer-black">
       <div class="footer-ab-logo">
@@ -48,6 +50,7 @@
       </div>
       <hr class="footer-divider">
       <div class="footer-main">
+        @if ($branches->count())
         <h3 class="footer-main__heading">Our <b>Branches</b></h3>
         <div class="footer-branches">
           @foreach ($branches->chunk(3) as $row)
@@ -55,7 +58,7 @@
               @foreach ($row as $branch)
                 <div class="footer-branch{{ $branch->country === 'Poland' ? ' footer-branch--poland' : '' }}">
                   <div class="footer-branch__head">
-                    <img src="{{ $branch->flag_icon_path ? asset($branch->flag_icon_path) : '' }}" alt=""><span>{{ $branch->country }}</span>
+                    <img src="{{ $branch->flag_icon_path ? \App\Support\Media::url($branch->flag_icon_path) : '' }}" alt=""><span>{{ $branch->country }}</span>
                   </div>
                   <p class="footer-branch__addr">{{ $branch->company_line ? $branch->company_line."\n" : '' }}{{ $branch->address }}</p>
                 </div>
@@ -64,28 +67,41 @@
           @endforeach
           <hr class="footer-branches__hr">
         </div>
+        @endif
         <aside class="footer-expert">
           <p class="footer-expert__title">Talk to our <b>expert today</b></p>
           <a href="tel:{{ str_replace(' ', '', $setting('contact_toll_free', '')) }}" class="footer-expert__btn footer-expert__btn--call">
-            <img src="{{ asset('assets/icons/icon-call.svg') }}" alt="">
+            <span class="footer-expert__ico footer-expert__ico--call" aria-hidden="true"></span>
             <span class="label">Toll Free :&nbsp;</span>
             <span class="number">{{ $setting('contact_toll_free') }}</span>
           </a>
           <a href="https://wa.me/{{ $setting('whatsapp_number') }}" class="footer-expert__btn footer-expert__btn--wa">
-            <img src="{{ asset('assets/icons/icon-whatsapp-round.svg') }}" alt="">
-            Whatsapp Enquiry
+            <span class="footer-expert__ico footer-expert__ico--wa" aria-hidden="true"></span>
+            Whatsapp Enquire Now
           </a>
         </aside>
       </div>
       <hr class="footer-divider footer-divider--bottom">
+      @php
+        $footerSocials = [
+          ['key' => 'social_facebook_url',  'icon' => 'icon-facebook.svg',  'label' => 'Facebook'],
+          ['key' => 'social_twitter_url',   'icon' => 'icon-twitter.svg',   'label' => 'Twitter'],
+          ['key' => 'social_linkedin_url',  'icon' => 'icon-linkedin.svg',  'label' => 'LinkedIn'],
+          ['key' => 'social_instagram_url', 'icon' => 'icon-instagram.svg', 'label' => 'Instagram'],
+          ['key' => 'social_pinterest_url', 'icon' => 'icon-pinterest.svg', 'label' => 'Pinterest'],
+          ['key' => 'social_youtube_url',   'icon' => 'icon-youtube.svg',   'label' => 'YouTube'],
+        ];
+      @endphp
       <div class="footer-social-row">
         <div class="footer-socials">
-          <a href="{{ $setting('social_facebook_url') ?: '#' }}" aria-label="Facebook"><img src="{{ asset('assets/icons/icon-facebook.svg') }}" alt=""></a>
-          <a href="{{ $setting('social_twitter_url') ?: '#' }}" aria-label="Twitter"><img src="{{ asset('assets/icons/icon-twitter.svg') }}" alt=""></a>
-          <a href="{{ $setting('social_linkedin_url') ?: '#' }}" aria-label="LinkedIn"><img src="{{ asset('assets/icons/icon-linkedin.svg') }}" alt=""></a>
-          <a href="{{ $setting('social_instagram_url') ?: '#' }}" aria-label="Instagram"><img src="{{ asset('assets/icons/icon-instagram.svg') }}" alt=""></a>
-          <a href="{{ $setting('social_pinterest_url') ?: '#' }}" aria-label="Pinterest"><img src="{{ asset('assets/icons/icon-pinterest.svg') }}" alt=""></a>
-          <a href="{{ $setting('social_youtube_url') ?: '#' }}" aria-label="YouTube"><img src="{{ asset('assets/icons/icon-youtube.svg') }}" alt=""></a>
+          @foreach ($footerSocials as $social)
+            @php $url = $setting($social['key']); @endphp
+            @if (filled($url))
+              <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['label'] }}">
+                <img src="{{ asset('assets/icons/'.$social['icon']) }}" alt="{{ $social['label'] }}">
+              </a>
+            @endif
+          @endforeach
         </div>
       </div>
     </div>

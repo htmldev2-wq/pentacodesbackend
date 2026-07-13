@@ -11,5 +11,10 @@ class TeamStat extends Model
         'value',
         'icon_path',
         'sort_order',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 }

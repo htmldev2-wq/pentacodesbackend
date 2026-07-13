@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-  <link rel="stylesheet" href="{{ asset('css/services.css') }}?v=1">
+  <link rel="stylesheet" href="{{ asset('css/services.css') }}?v=4">
 @endpush
 
 @php
@@ -11,7 +11,13 @@
 
 @section('content')
 @php
-    $services = \App\Models\Service::orderBy('sort_order')->get();
+    // The Figma services grid alternates the two card photos (graphic, digital,
+    // web, quickbooks) so identical photos never sit side by side — a different
+    // sequence than sort_order, which drives the home strip. Unknown slugs
+    // (new CMS services) fall to the end in their sort_order.
+    $gridOrder = ['graphic-designing' => 1, 'digital-marketing' => 2, 'web-designing-development' => 3, 'quickbooks' => 4];
+    $services = \App\Models\Service::orderBy('sort_order')->get()
+        ->sortBy(fn ($s) => $gridOrder[$s->slug] ?? 100 + $s->sort_order)->values();
     $badgeIcons = [
         'graphic-designing' => 'svc2-design.svg',
         'digital-marketing' => 'svc2-marketing.svg',
@@ -22,7 +28,7 @@
   <!-- ================= BANNER ================= -->
   <section class="inner-banner">
     <div class="inner-banner__band">
-      <img src="{{ asset('assets/images/services-banner.jpg') }}" alt="">
+      <img src="{{ \App\Support\Media::url($page?->banner_image_path ?: 'assets/images/services-banner.jpg') }}" alt="">
       <h1 class="inner-banner__title">OUR SERVICES</h1>
     </div>
     <div class="inner-banner__crumb">
@@ -31,17 +37,18 @@
   </section>
 
   <!-- ================= SERVICE CARDS ================= -->
+  @if ($services->count())
   <section class="sv-grid">
     @foreach ($services as $service)
       <article class="sv-card">
         <div class="sv-card__photo">
           @if ($service->photo_path)
-            <img src="{{ asset($service->photo_path) }}" alt="{{ $service->name }}">
+            <img src="{{ \App\Support\Media::url($service->photo_path) }}" alt="{{ $service->name }}">
           @endif
         </div>
         <div class="sv-card__panel">
           <p class="sv-card__kicker">Our Services</p>
-          <h2 class="sv-card__title">{{ strtoupper($service->name) }}</h2>
+          <h2 class="sv-card__title">{{ $service->slug === 'quickbooks' ? $service->name : strtoupper($service->name) }}</h2>
           <p class="sv-card__desc">{{ $service->short_desc }}</p>
           <a href="{{ route('services.show', $service->slug) }}" class="sv-card__more">
             View Details
@@ -61,4 +68,5 @@
       </article>
     @endforeach
   </section>
+  @endif
 @endsection

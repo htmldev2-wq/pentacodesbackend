@@ -22,19 +22,31 @@ class LeadController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'name' => ['nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
+            // Letters and spaces only, up to 500 chars.
+            'name' => ['nullable', 'string', 'max:500', 'regex:/^[\pL\s]+$/u'],
+            // Any well-formed address (.com, .in, company domains, …) is accepted.
+            'email' => ['nullable', 'email:rfc', 'max:255'],
+            // Digits and an optional leading +. The widget prefixes the dial code
+            // (e.g. "+971 ") so allow spaces and a little extra length here.
+            'phone' => ['nullable', 'string', 'max:25', 'regex:/^\+?[0-9\s]+$/'],
             'website' => ['nullable', 'string', 'max:255'],
-            'message' => ['nullable', 'string', 'max:5000'],
+            'message' => ['nullable', 'string', 'max:1000'],
             'formId' => ['nullable', 'string', 'max:100'],
             'sourcePage' => ['nullable', 'string', 'max:2048'],
+        ], [
+            'name.regex' => 'Name may only contain letters and spaces.',
+            'name.max' => 'Name may not be longer than 500 characters.',
+            'email.email' => 'Please enter a valid email address.',
+            'email.max' => 'Email address is too long.',
+            'phone.regex' => 'Phone number may only contain digits and a leading +.',
+            'phone.max' => 'Phone number is too long.',
+            'message.max' => 'Message may not be longer than 1000 characters.',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'ok' => false,
-                'error' => 'Please enter a valid email address.',
+                'error' => $validator->errors()->first(),
             ], 422);
         }
 
@@ -59,7 +71,7 @@ class LeadController extends Controller
         ]);
 
         $emailSent = false;
-        $toEmail = config('mail.lead_to_email');
+        $toEmail = \App\Models\SiteSetting::get('lead_recipient_email') ?: config('mail.lead_to_email');
         if ($toEmail) {
             try {
                 Mail::to($toEmail)->send(new NewLeadNotification($lead));
